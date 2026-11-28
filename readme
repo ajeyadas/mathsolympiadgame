@@ -1,0 +1,45 @@
+# Maths Olympiad Quiz Game (Ages 8–12)
+
+An interactive, kid-friendly Maths Olympiad quiz game designed to build problem-solving skills, speed, and confidence for students aged **8 to 12 years** (Grades 3–6).
+
+**Live Demo:** `https://ajeyadas.github.io/mathsolympiad-quiz/` *(Update with your live GitHub Pages URL)*
+
+---
+
+## Features
+
+- **Age-Appropriate Olympiad Challenges:** Curated questions tailored for 8–12 year olds across multiple difficulty levels (Beginner, Intermediate, Champion).
+- **Interactive Quiz Experience:** Instant feedback on answers with clear, step-by-step explanations to help kids learn from mistakes.
+- **Score Tracking & Gamification:** Points, streaks, timers, and achievement badges to keep young learners motivated.
+- **Kid-Friendly UI:** Bright, clean, distraction-free interface with large buttons and easy-to-read typography.
+- **Fully Responsive:** Works smoothly on desktops, tablets, and mobile devices.
+
+## Math Topics Covered
+
+- **Number Sense & Arithmetic:** Mental math, factors, multiples, and BODMAS/PEMDAS.
+- **Fractions, Decimals & Percentages:** Comparisons, conversions, and everyday calculations.
+- **Geometry & Measurement:** Shapes, perimeter, area, angles, and time/money problems.
+- **Logical Reasoning & Patterns:** Number sequences, puzzles, and visual patterns.
+- **Word Problems:** Real-world Olympiad-style multi-step challenges.
+
+## Built With
+
+*(Update to match your exact stack)*
+
+- **HTML5**
+- **CSS3** (or Tailwind CSS)
+- **JavaScript (ES6+)**
+
+## Project Structure
+
+```text
+mathsolympiad-quiz/
+├── index.html
+├── css/
+│   └── styles.css
+├── js/
+│   ├── app.js
+│   └── questions.js
+├── assets/
+│   └── images/
+└── README.md
