@@ -1,0 +1,3806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOF Maths Olympiad Quest! — Interactive Kids Edition</title>
+    
+    <!-- Primary Meta Tags -->
+    <meta name="title" content="SOF Maths Olympiad Quest!">
+    <meta name="description" content="A colorful, interactive, and professional SOF Maths Olympiad practice game for kids in Classes 3 to 6 with lifelines, rough-work scratchpad, and achievements!">
+    <meta name="theme-color" content="#6366F1">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&family=Fredoka:wght@500;600;700&family=Fredoka+One&family=Nunito:wght@600;700;800;900&display=swap');
+
+        :root {
+            --primary: #FF5E7E;
+            --primary-dark: #D9385A;
+            --secondary: #00C9A7;
+            --secondary-dark: #009E83;
+            --accent1: #FFD166;
+            --accent1-dark: #E0A82E;
+            --accent2: #4361EE;
+            --accent2-dark: #2F45B8;
+            --purple: #845EC2;
+            --purple-dark: #5E3B96;
+            --bg-color: #F8FAFC;
+            --text-dark: #1E293B;
+            --text-muted: #64748B;
+            --success: #22C55E;
+            --success-dark: #16A34A;
+            --danger: #EF4444;
+            --danger-dark: #DC2626;
+            --warning: #F59E0B;
+            --card-bg: rgba(255, 255, 255, 0.88);
+            --card-border: rgba(255, 255, 255, 0.75);
+            --glass-shadow: 0 20px 50px rgba(15, 23, 42, 0.16), 0 4px 15px rgba(15, 23, 42, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Nunito', 'Comic Neue', sans-serif;
+            background: #4361EE;
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            padding: 0;
+            margin: 0;
+            overflow-x: hidden;
+            overflow-y: auto;
+            cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ctext y='24' font-size='22'%3E🎯%3C/text%3E%3C/svg%3E") 16 16, crosshair;
+        }
+
+        button, a, label, .subject-btn, .option-btn, .control-btn, .action-btn, #menu-music-toggle, .theme-pill, .mode-card, .avatar-option, .floating-bg span, input[type="checkbox"] {
+            cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ctext y='26' font-size='26'%3E👆%3C/text%3E%3C/svg%3E") 16 0, pointer !important;
+        }
+
+        input[type="text"], input[type="email"] {
+            cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ctext y='26' font-size='26'%3E✏️%3C/text%3E%3C/svg%3E") 0 26, text !important;
+            user-select: text;
+        }
+
+        /* --- Interactive Fullscreen Background Canvas --- */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: auto;
+        }
+
+        /* --- Top Global Interactive Bar (Themes, Audio, Interactive Toys) --- */
+        #global-top-bar {
+            position: fixed;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(96vw, 1060px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 90;
+            pointer-events: none;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .top-bar-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 2px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+            pointer-events: auto;
+        }
+
+        .theme-pill {
+            border: 2px solid transparent;
+            background: rgba(241, 245, 249, 0.9);
+            color: var(--text-dark);
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 600;
+            font-size: 0.85rem;
+            padding: 5px 11px;
+            border-radius: 999px;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .theme-pill:hover {
+            transform: translateY(-2px);
+            background: #fff;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        }
+
+        .theme-pill.active {
+            background: linear-gradient(135deg, #FF5E7E, #FF9671);
+            color: white;
+            border-color: white;
+            box-shadow: 0 4px 12px rgba(255, 94, 126, 0.4);
+        }
+
+        .toy-btn {
+            border: none;
+            background: linear-gradient(135deg, #FFD166, #FFA62B);
+            color: #1E293B;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            font-size: 0.85rem;
+            padding: 5px 12px;
+            border-radius: 999px;
+            box-shadow: 0 3px 0 #D97706;
+            transition: all 0.15s;
+        }
+
+        .toy-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.05);
+        }
+
+        .toy-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #D97706;
+        }
+
+        /* --- Main App Container --- */
+        #app-container {
+            width: 100%;
+            max-width: 1060px;
+            min-height: 100vh;
+            margin: 0 auto;
+            background: transparent;
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 72px 20px 30px 20px;
+            pointer-events: none;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Fredoka One', 'Fredoka', cursive;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            animation: screenEnter 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+            border-radius: 32px;
+            padding: 32px 36px;
+            background: var(--card-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 3px solid var(--card-border);
+            box-shadow: var(--glass-shadow);
+            position: relative;
+            overflow: hidden;
+            pointer-events: auto;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes screenEnter {
+            0% { opacity: 0; transform: translateY(18px) scale(0.98); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* --- Screen Specific Accents --- */
+        #login-screen {
+            max-width: 680px;
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.92) 0%, rgba(240, 249, 255, 0.88) 100%);
+            border: 4px solid rgba(255, 255, 255, 0.95);
+        }
+
+        #menu-screen {
+            max-width: 860px;
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.93) 0%, rgba(254, 249, 195, 0.85) 100%);
+            border: 4px solid rgba(255, 255, 255, 0.95);
+        }
+
+        #game-screen {
+            max-width: 960px;
+            background: rgba(255, 255, 255, 0.90);
+            border: 3px solid rgba(255, 255, 255, 0.95);
+            padding: 24px 30px;
+        }
+
+        #phase-screen {
+            max-width: 680px;
+            background: linear-gradient(160deg, rgba(255,255,255,0.95) 0%, rgba(220, 252, 231, 0.9) 100%);
+        }
+
+        #victory-screen {
+            max-width: 760px;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.95) 0%, rgba(254, 240, 138, 0.9) 100%);
+        }
+
+        #game-over-screen {
+            max-width: 680px;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.95) 0%, rgba(254, 226, 226, 0.9) 100%);
+        }
+
+        #login-screen h1, #menu-screen h1 {
+            font-size: 3rem;
+            color: #1E293B;
+            background: linear-gradient(135deg, #FF5E7E 0%, #845EC2 50%, #4361EE 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0px 4px 0px rgba(255, 209, 102, 0.6));
+            margin-bottom: 12px;
+            line-height: 1.15;
+            z-index: 2;
+            position: relative;
+        }
+
+        .hero-subtitle {
+            font-weight: 800;
+            font-size: 1.05rem;
+            color: #475569;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 6px 18px;
+            border-radius: 999px;
+            border: 2px solid #E2E8F0;
+            margin-bottom: 14px;
+            z-index: 2;
+            position: relative;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+        }
+
+        .mascot {
+            font-size: 4.8rem;
+            animation: floatMascot 3s ease-in-out infinite;
+            margin-bottom: 2px;
+            z-index: 2;
+            position: relative;
+            filter: drop-shadow(0px 8px 12px rgba(0,0,0,0.15));
+        }
+        
+        @keyframes floatMascot {
+            0%, 100% { transform: translateY(0) rotate(-4deg); }
+            50% { transform: translateY(-12px) rotate(4deg); }
+        }
+
+        .mascot-inner {
+            display: inline-block;
+            transform-origin: bottom center;
+            animation: mascotRandomAction 6s infinite;
+        }
+        
+        @keyframes mascotRandomAction {
+            0%, 20%, 24%, 50%, 55%, 80%, 83%, 100% { transform: scaleY(1) rotate(0deg); }
+            21%, 23% { transform: scaleY(0.85) rotate(0deg); }
+            51% { transform: scaleY(1) rotate(-12deg); }
+            53% { transform: scaleY(1) rotate(12deg); }
+            81% { transform: scale(1.12); }
+        }
+
+        /* --- Mode Selector Cards on Menu --- */
+        .mode-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            width: 100%;
+            max-width: 680px;
+            margin-bottom: 16px;
+            z-index: 2;
+        }
+
+        .mode-card {
+            background: white;
+            border: 3px solid #E2E8F0;
+            border-radius: 18px;
+            padding: 12px 10px;
+            text-align: center;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 0 #CBD5E1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .mode-card:hover {
+            transform: translateY(-3px);
+            border-color: #94A3B8;
+        }
+
+        .mode-card.active {
+            border-color: var(--accent2);
+            background: linear-gradient(180deg, #EEF2FF 0%, #FFFFFF 100%);
+            box-shadow: 0 5px 0 var(--accent2);
+            transform: translateY(-2px);
+        }
+
+        .mode-card-icon {
+            font-size: 1.7rem;
+        }
+
+        .mode-card-title {
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--text-dark);
+        }
+
+        .mode-card-desc {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        /* --- Class / Subject Selection Grid --- */
+        .subject-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            width: 100%;
+            max-width: 640px;
+            z-index: 2;
+            position: relative;
+        }
+
+        .subject-btn {
+            color: white;
+            border: 2px solid rgba(255,255,255,0.5);
+            padding: 20px 18px;
+            font-size: 1.45rem;
+            font-family: 'Fredoka One', cursive;
+            border-radius: 22px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            position: relative;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.28);
+            --btn-shadow: #333;
+            box-shadow: 0 7px 0 var(--btn-shadow), 0 12px 20px rgba(0,0,0,0.18), inset 0 2px 4px rgba(255,255,255,0.5);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .subject-btn .class-sub {
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 800;
+            background: rgba(0, 0, 0, 0.18);
+            padding: 3px 10px;
+            border-radius: 999px;
+            text-shadow: none;
+        }
+        
+        /* Unique colors for classes */
+        .subject-btn[data-class="Class 3"] { 
+            --btn-shadow: #C83E5B; background: linear-gradient(145deg, #FF758F 0%, #FF4D6D 100%); 
+        }
+        .subject-btn[data-class="Class 4"] { 
+            --btn-shadow: #00967D; background: linear-gradient(145deg, #2EC4B6 0%, #00A896 100%); 
+        }
+        .subject-btn[data-class="Class 5"] { 
+            --btn-shadow: #5E3B96; background: linear-gradient(145deg, #9B5DE5 0%, #7B2CBF 100%); 
+        }
+        .subject-btn[data-class="Class 6"] { 
+            --btn-shadow: #2541B2; background: linear-gradient(145deg, #4CC9F0 0%, #4361EE 100%); 
+        }
+
+        @media (hover: hover) {
+            .subject-btn:hover {
+                transform: translateY(-4px) scale(1.02);
+                filter: brightness(1.06);
+                z-index: 3;
+            }
+        }
+
+        .subject-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 3px 0 var(--btn-shadow), 0 5px 10px rgba(0,0,0,0.2);
+        }
+
+        /* =========================================================
+           PROFESSIONAL QUIZ SCREEN UI (#game-screen)
+           ========================================================= */
+        .quiz-top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 14px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        #player-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, #FFFFFF 0%, #F1F5F9 100%);
+            color: var(--text-dark);
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-weight: 900;
+            font-size: 1.05rem;
+            border: 2px solid #E2E8F0;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+            z-index: 5;
+        }
+
+        .player-avatar-circle {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #EEF2FF, #E0E7FF);
+            border: 2px solid #818CF8;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .player-rank-pill {
+            background: linear-gradient(135deg, #FFD166, #F59E0B);
+            color: #1E293B;
+            font-size: 0.78rem;
+            font-weight: 900;
+            padding: 3px 10px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .quiz-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .coin-pill {
+            background: #FEF3C7;
+            border: 2px solid #F59E0B;
+            color: #B45309;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            padding: 6px 14px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .utility-pill-btn {
+            background: #F8FAFC;
+            border: 2px solid #CBD5E1;
+            color: var(--text-dark);
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 6px 14px;
+            border-radius: 999px;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 3px 0 #CBD5E1;
+        }
+
+        .utility-pill-btn:hover {
+            background: #EEF2FF;
+            border-color: #6366F1;
+            color: #4338CA;
+            transform: translateY(-1px);
+        }
+
+        .utility-pill-btn.active {
+            background: #4361EE;
+            border-color: #4361EE;
+            color: white;
+            box-shadow: 0 3px 0 #2541B2;
+        }
+
+        /* --- Professional Structured HUD Bar --- */
+        #hud {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 12px 16px;
+            background: linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 100%);
+            border: 2px solid #E2E8F0;
+            border-radius: 20px;
+            margin-bottom: 14px;
+            font-size: 1.05rem;
+            font-weight: 800;
+            box-shadow: inset 0 2px 4px rgba(255,255,255,0.8), 0 4px 12px rgba(15, 23, 42, 0.04);
+        }
+
+        .hud-stat-card {
+            background: white;
+            border: 1.5px solid #E2E8F0;
+            border-radius: 14px;
+            padding: 8px 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 54px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+
+        .hud-stat-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+            font-weight: 800;
+            margin-bottom: 2px;
+        }
+
+        .hud-stat-value {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* --- Tier Progress Bar --- */
+        .phase-progress-wrapper {
+            width: 100%;
+            margin-bottom: 16px;
+        }
+
+        .phase-progress-labels {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+            padding: 0 4px;
+        }
+
+        .phase-progress-container {
+            width: 100%;
+            height: 18px;
+            background: #E2E8F0;
+            border-radius: 999px;
+            border: 2px solid #CBD5E1;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.08);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .phase-progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #00C9A7 0%, #22C55E 50%, #84CC16 100%);
+            background-size: 30px 30px;
+            border-radius: 999px;
+            transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            box-shadow: 0 0 12px rgba(34, 197, 94, 0.45);
+        }
+
+        .phase-progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: linear-gradient(45deg, rgba(255,255,255,0.28) 25%, transparent 25%, transparent 50%, rgba(255,255,255,0.28) 50%, rgba(255,255,255,0.28) 75%, transparent 75%, transparent);
+            background-size: 28px 28px;
+            animation: moveStripes 1s linear infinite;
+        }
+
+        @keyframes moveStripes {
+            0% { background-position: 0 0; }
+            100% { background-position: 28px 0; }
+        }
+
+        /* --- Question Stage Area --- */
+        .question-stage-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 10px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .question-meta-pills {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .topic-badge {
+            background: #EEF2FF;
+            color: #4338CA;
+            border: 1.5px solid #C7D2FE;
+            padding: 5px 13px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .difficulty-badge {
+            background: #ECFDF5;
+            color: #047857;
+            border: 1.5px solid #A7F3D0;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 800;
+        }
+
+        .tts-btn {
+            background: #FFF7ED;
+            color: #C2410C;
+            border: 2px solid #FDBA74;
+            padding: 5px 13px;
+            border-radius: 999px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s;
+        }
+
+        .tts-btn:hover {
+            background: #FFEDD5;
+            transform: scale(1.04);
+        }
+
+        .avatar-companion-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .avatar {
+            font-size: 2.8rem;
+            text-align: center;
+            display: inline-block;
+            transition: all 0.3s ease;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
+        }
+
+        .companion-speech {
+            background: white;
+            border: 2px solid #E2E8F0;
+            padding: 6px 14px;
+            border-radius: 16px;
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: #334155;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.04);
+            position: relative;
+        }
+
+        #question-box {
+            width: 100%;
+            background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
+            color: white;
+            padding: 28px 28px;
+            border-radius: 24px;
+            font-size: 1.55rem;
+            font-family: 'Fredoka', 'Nunito', sans-serif;
+            font-weight: 600;
+            line-height: 1.4;
+            text-align: center;
+            margin-bottom: 16px;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+            border: 3px solid #334155;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .double-points-box {
+            border: 3px solid var(--accent1) !important;
+            box-shadow: 0 0 25px rgba(255, 209, 102, 0.55), 0 12px 28px rgba(15, 23, 42, 0.25) !important;
+            background: linear-gradient(135deg, #311042 0%, #1E1B4B 100%) !important;
+        }
+
+        /* --- Smart Hint Banner --- */
+        #hint-banner {
+            display: none;
+            width: 100%;
+            background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+            border: 2px solid #F59E0B;
+            color: #92400E;
+            padding: 10px 18px;
+            border-radius: 16px;
+            font-size: 0.98rem;
+            font-weight: 800;
+            margin-bottom: 14px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            animation: fadeIn 0.3s ease;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.15);
+        }
+
+        /* --- Professional 3D Option Cards --- */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            width: 100%;
+            margin-bottom: 6px;
+        }
+
+        .option-btn {
+            background: #FFFFFF;
+            border: 3px solid #CBD5E1;
+            color: var(--text-dark);
+            padding: 16px 20px;
+            font-size: 1.25rem;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 800;
+            border-radius: 18px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            box-shadow: 0 6px 0 #CBD5E1, 0 8px 16px rgba(15, 23, 42, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            text-align: left;
+            gap: 12px;
+            position: relative;
+        }
+
+        .option-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .option-badge {
+            width: 38px;
+            height: 38px;
+            min-width: 38px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.1rem;
+            color: white;
+            box-shadow: inset 0 -2px 0 rgba(0,0,0,0.18);
+        }
+
+        .option-btn:nth-child(1) .option-badge { background: linear-gradient(135deg, #FF5E7E, #FF2A55); }
+        .option-btn:nth-child(2) .option-badge { background: linear-gradient(135deg, #00C9A7, #009E83); }
+        .option-btn:nth-child(3) .option-badge { background: linear-gradient(135deg, #845EC2, #6C43B0); }
+        .option-btn:nth-child(4) .option-badge { background: linear-gradient(135deg, #FFA62B, #F3722C); }
+
+        .option-key-hint {
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: #94A3B8;
+            background: #F1F5F9;
+            padding: 3px 8px;
+            border-radius: 8px;
+            border: 1px solid #E2E8F0;
+        }
+
+        @media (hover: hover) {
+            .option-btn:hover:not(:disabled) {
+                border-color: var(--accent2);
+                background: #F8FAFF;
+                transform: translateY(-3px);
+                box-shadow: 0 9px 0 #93C5FD, 0 12px 20px rgba(67, 97, 238, 0.12);
+            }
+        }
+
+        .option-btn:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #94A3B8;
+        }
+
+        .pop-in {
+            opacity: 0;
+            animation: popInBtn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        @keyframes popInBtn {
+            0% { opacity: 0; transform: scale(0.85) translateY(15px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .option-btn.correct {
+            background: linear-gradient(135deg, #22C55E 0%, #16A34A 100%) !important;
+            border-color: #15803D !important;
+            color: white !important;
+            box-shadow: 0 6px 0 #15803D, 0 0 20px rgba(34, 197, 94, 0.4) !important;
+        }
+        .option-btn.correct .option-key-hint {
+            background: rgba(255,255,255,0.25);
+            color: white;
+            border-color: transparent;
+        }
+
+        .option-btn.wrong {
+            background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%) !important;
+            border-color: #B91C1C !important;
+            color: white !important;
+            box-shadow: 0 6px 0 #B91C1C !important;
+        }
+
+        /* --- Lifelines & Game Controls Dock --- */
+        .lifelines-Need-wrapper {
+            width: 100%;
+            margin-top: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding-top: 12px;
+            border-top: 2px dashed #E2E8F0;
+        }
+
+        .powerups-group, .system-controls-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            background: #F1F5F9;
+            color: var(--text-dark);
+            border: 2px solid #CBD5E1;
+            padding: 9px 16px;
+            border-radius: 14px;
+            font-size: 0.95rem;
+            font-weight: 800;
+            font-family: 'Fredoka', sans-serif;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #CBD5E1;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .control-btn.powerup-5050 {
+            background: linear-gradient(180deg, #F3E8FF 0%, #E9D5FF 100%);
+            border-color: #A855F7;
+            color: #6B21A8;
+            box-shadow: 0 4px 0 #9333EA;
+        }
+
+        .control-btn.powerup-freeze {
+            background: linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 100%);
+            border-color: #0EA5E9;
+            color: #0369A1;
+            box-shadow: 0 4px 0 #0284C7;
+        }
+
+        .control-btn.powerup-hint {
+            background: linear-gradient(180deg, #FEF9C3 0%, #FEF08A 100%);
+            border-color: #EAB308;
+            color: #854D0E;
+            box-shadow: 0 4px 0 #CA8A04;
+        }
+
+        .control-btn.powerup-skip {
+            background: linear-gradient(180deg, #DCFCE7 0%, #BBF7D0 100%);
+            border-color: #22C55E;
+            color: #166534;
+            box-shadow: 0 4px 0 #16A34A;
+        }
+
+        @media (hover: hover) {
+            .control-btn:hover:not(:disabled) {
+                transform: translateY(-2px);
+                filter: brightness(0.98);
+            }
+        }
+        .control-btn:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #64748B;
+        }
+
+        .control-btn:disabled {
+            opacity: 0.42;
+            cursor: not-allowed !important;
+            transform: translateY(0);
+            filter: grayscale(0.5);
+        }
+
+        /* --- Timer & Streak States --- */
+        #hud-timer { transition: color 0.3s, transform 0.3s; }
+        .timer-warning {
+            color: #EF4444 !important;
+            animation: pulse 0.5s infinite;
+        }
+        .timer-frozen {
+            color: #0284C7 !important;
+            text-shadow: 0 0 8px #38BDF8;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        #hud-streak { transition: all 0.3s ease; }
+        .streak-active {
+            animation: pulse-streak 0.5s infinite alternate;
+            color: #FF5E7E !important;
+        }
+        @keyframes pulse-streak {
+            from { transform: scale(1); }
+            to { transform: scale(1.1); text-shadow: 0 0 8px #FFA62B; }
+        }
+
+        .avatar-cheer { animation: cheer 0.5s ease; }
+        .avatar-sad { animation: shake 0.5s ease; }
+        
+        @keyframes cheer {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-14px) scale(1.2); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            25% { transform: translateX(-8px) rotate(-8deg); }
+            50% { transform: translateX(8px) rotate(8deg); }
+            75% { transform: translateX(-8px) rotate(-8deg); }
+        }
+
+        #menu-music-toggle {
+            width: 40px;
+            height: 40px;
+            background: white;
+            border: 2px solid var(--secondary);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 0 3px 0 var(--secondary);
+            transition: all 0.2s;
+            user-select: none;
+        }
+        #menu-music-toggle.playing {
+            border-color: var(--success);
+            box-shadow: 0 3px 0 var(--success);
+            background: #DCFCE7;
+        }
+
+        /* --- Overlays (Feedback, Pause, Scratchpad, Trophy Room) --- */
+        #feedback-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(8px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 30;
+            border-radius: 28px;
+            padding: 24px;
+            text-align: center;
+        }
+
+        #feedback-msg {
+            font-size: 3.4rem;
+            font-family: 'Fredoka One', cursive;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        #feedback-sub {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #334155;
+            margin-top: 10px;
+            background: #F1F5F9;
+            padding: 8px 20px;
+            border-radius: 999px;
+            border: 2px solid #CBD5E1;
+        }
+
+        #phase-screen h2 {
+            font-size: 2.8rem;
+            color: var(--secondary-dark);
+            margin-bottom: 12px;
+        }
+
+        .action-btn {
+            background: linear-gradient(180deg, #FFD166 0%, #F59E0B 100%);
+            color: #1E293B;
+            border: 2px solid #FEF08A;
+            padding: 14px 36px;
+            font-size: 1.35rem;
+            font-family: 'Fredoka One', cursive;
+            border-radius: 999px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #D97706, 0 10px 20px rgba(245, 158, 11, 0.25);
+            margin-top: 14px;
+            transition: all 0.15s;
+        }
+        
+        @media (hover: hover) {
+            .action-btn:hover { transform: translateY(-3px); box-shadow: 0 9px 0 #D97706, 0 14px 24px rgba(245, 158, 11, 0.3); }
+        }
+        .action-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #D97706; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.6); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .shake-animation { animation: screenShake 0.4s ease-in-out; }
+        @keyframes screenShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-12px) rotate(-0.8deg); }
+            40% { transform: translateX(12px) rotate(0.8deg); }
+            60% { transform: translateX(-8px) rotate(-0.4deg); }
+            80% { transform: translateX(8px) rotate(0.4deg); }
+        }
+
+        /* --- Login Form & Avatars --- */
+        @keyframes slideUpFade {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        
+        #playerName { opacity: 0; animation: slideUpFade 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards 0.1s; }
+        #playerEmail { opacity: 0; animation: slideUpFade 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards 0.2s; }
+        #login-btn { opacity: 0; animation: slideUpFade 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards 0.3s; }
+
+        .login-inputs-row {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            gap: 12px;
+            z-index: 2;
+        }
+
+        .login-input {
+            padding: 14px 20px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            border-radius: 16px;
+            border: 3px solid #CBD5E1;
+            font-family: 'Nunito', sans-serif;
+            text-align: center;
+            width: 90%;
+            max-width: 380px;
+            outline: none;
+            color: var(--text-dark);
+            background: white;
+            transition: all 0.25s;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.03);
+        }
+        .login-input:focus {
+            border-color: var(--accent2);
+            box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.15);
+        }
+
+        .avatar-selection {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            max-width: 520px;
+            z-index: 2;
+            position: relative;
+        }
+        .avatar-option {
+            font-size: 2.1rem;
+            background: white;
+            border: 3px solid #CBD5E1;
+            border-radius: 50%;
+            width: 56px;
+            height: 56px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.06);
+        }
+
+        .avatar-option:hover {
+            transform: scale(1.1);
+            border-color: var(--accent2);
+        }
+
+        @keyframes avatarSelectAnim {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.28) rotate(-8deg); }
+            100% { transform: scale(1.14) rotate(0deg); }
+        }
+
+        .avatar-option.selected {
+            border-color: var(--success);
+            background: #DCFCE7;
+            transform: scale(1.14);
+            box-shadow: 0 6px 14px rgba(34, 197, 94, 0.3);
+            animation: avatarSelectAnim 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* --- Scratchpad / Rough Work Drawer --- */
+        #scratchpad-modal {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            width: 340px;
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(12px);
+            border: 3px solid var(--accent2);
+            border-radius: 24px;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.28);
+            z-index: 150;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            animation: popIn 0.25s ease;
+        }
+
+        .scratchpad-header {
+            background: linear-gradient(135deg, #4361EE, #3A0CA3);
+            color: white;
+            padding: 10px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+        }
+
+        .scratchpad-tools {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            background: #F1F5F9;
+            border-bottom: 1px solid #E2E8F0;
+            gap: 6px;
+        }
+
+        .pen-color-dot {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: transform 0.15s;
+        }
+        .pen-color-dot.active {
+            transform: scale(1.25);
+            outline: 2px solid #1E293B;
+        }
+
+        #scratch-canvas {
+            background-color: #FFFFFF;
+            background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+            background-size: 16px 16px;
+            cursor: crosshair !important;
+            touch-action: none;
+        }
+
+        /* --- Trophy Room / Achievements Modal --- */
+        #trophy-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(6px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 220;
+            padding: 20px;
+        }
+
+        .trophy-card {
+            background: white;
+            border-radius: 28px;
+            max-width: 620px;
+            width: 100%;
+            padding: 28px;
+            border: 4px solid #FFD166;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.25);
+            text-align: center;
+            animation: popIn 0.3s ease;
+        }
+
+        .badges-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+            gap: 12px;
+            margin: 18px 0;
+        }
+
+        .badge-item {
+            background: #F8FAFC;
+            border: 2px solid #E2E8F0;
+            border-radius: 16px;
+            padding: 12px 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            opacity: 0.45;
+            filter: grayscale(1);
+            transition: all 0.3s;
+        }
+
+        .badge-item.unlocked {
+            opacity: 1;
+            filter: grayscale(0);
+            background: linear-gradient(180deg, #FFFBEB 0%, #FEF3C7 100%);
+            border-color: #F59E0B;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.15);
+        }
+
+        /* --- Achievement Toast Notification --- */
+        #achievement-toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(120px);
+            background: linear-gradient(135deg, #1E293B, #0F172A);
+            color: white;
+            border: 2px solid #FFD166;
+            padding: 12px 24px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 800;
+            z-index: 300;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+        }
+        #achievement-toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* --- Certificate Card on Victory --- */
+        .certificate-box {
+            background: linear-gradient(135deg, #FFFBEB 0%, #FFFFFF 100%);
+            border: 4px double #F59E0B;
+            border-radius: 20px;
+            padding: 20px 24px;
+            width: 100%;
+            max-width: 560px;
+            margin: 14px 0;
+            box-shadow: 0 10px 25px rgba(245, 158, 11, 0.15);
+            text-align: center;
+        }
+
+        .stats-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            width: 100%;
+            max-width: 500px;
+            margin: 12px 0;
+        }
+
+        .stat-pill-box {
+            background: white;
+            border: 2px solid #E2E8F0;
+            border-radius: 16px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        /* --- Effects (Confetti, Sparkles, Lightning) --- */
+        .confetti-piece {
+            position: fixed;
+            top: -10vh;
+            width: 12px;
+            height: 22px;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0;
+            animation: fall linear forwards;
+        }
+        @keyframes fall {
+            0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(720deg) scale(0.5); opacity: 0; }
+        }
+
+        .floating-bg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; overflow: hidden; z-index: 1;
+            border-radius: 28px;
+        }
+        .floating-bg span {
+            position: absolute; bottom: -60px; font-size: 2.2rem;
+            animation: floatUp linear infinite; opacity: 0.75;
+            pointer-events: auto;
+            width: 54px; height: 54px;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.95), rgba(99, 102, 241, 0.25));
+            border: 2px solid rgba(99, 102, 241, 0.5);
+            border-radius: 50%;
+            box-shadow: 0 4px 12px rgba(67, 97, 238, 0.2);
+            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+        }
+        .floating-bg span:hover {
+            animation-play-state: paused;
+            transform: scale(1.35) !important;
+            border-color: #22C55E;
+            box-shadow: 0 0 18px rgba(34, 197, 94, 0.65);
+            z-index: 5;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg) scale(0.9); opacity: 0; }
+            12% { opacity: 0.82; }
+            88% { opacity: 0.82; }
+            100% { transform: translateY(-85vh) rotate(360deg) scale(1.05); opacity: 0; }
+        }
+
+        .sparkle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1000;
+            border-radius: 50%;
+            animation: sparkleAnim 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+        }
+        @keyframes sparkleAnim {
+            0% { transform: scale(0) translate(0, 0); opacity: 1; }
+            100% { transform: scale(1.5) translate(var(--tx), var(--ty)); opacity: 0; }
+        }
+
+        .broken-heart {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1000;
+            font-size: 1.5rem;
+            animation: heartFallAnim 1s cubic-bezier(0.36, 0, 0.66, -0.56) forwards;
+        }
+        @keyframes heartFallAnim {
+            0% { transform: scale(0) translate(0, 0) rotate(0deg); opacity: 1; }
+            20% { transform: scale(1.2) translate(calc(var(--tx) * 0.2), -20px) rotate(calc(var(--rot) * 0.2)); opacity: 1; }
+            100% { transform: scale(1) translate(var(--tx), var(--ty)) rotate(var(--rot)); opacity: 0; }
+        }
+
+        .floating-points {
+            position: fixed;
+            z-index: 1000;
+            font-size: 2.3rem;
+            font-family: 'Fredoka One', cursive;
+            pointer-events: none;
+            animation: floatPointsAnim 1s ease-out forwards;
+        }
+        @keyframes floatPointsAnim {
+            0% { transform: translate(-50%, 0) scale(0.5); opacity: 0; }
+            20% { transform: translate(-50%, -20px) scale(1.2); opacity: 1; }
+            100% { transform: translate(-50%, -90px) scale(1); opacity: 0; }
+        }
+
+        .lightning {
+            position: fixed;
+            background: #FFD700;
+            box-shadow: 0 0 15px #FFD700, 0 0 30px #FFD700;
+            width: 6px;
+            z-index: 1000;
+            pointer-events: none;
+            animation: strike 0.4s ease-out forwards;
+            transform-origin: top center;
+        }
+        @keyframes strike {
+            0% { transform: scaleY(0); opacity: 1; }
+            30% { transform: scaleY(1); opacity: 1; }
+            100% { transform: scaleY(1); opacity: 0; }
+        }
+        .explode-out {
+            animation: explodeOut 0.45s forwards !important;
+        }
+        @keyframes explodeOut {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.15) rotate(6deg); filter: brightness(1.4); }
+            100% { transform: scale(0) rotate(-15deg); opacity: 0; }
+        }
+
+        /* --- Responsive Adjustments --- */
+        @media (max-width: 768px) {
+            #app-container { padding: 78px 12px 20px 12px; }
+            .screen { padding: 20px 16px; border-radius: 24px; }
+            #login-screen h1, #menu-screen h1 { font-size: 2.1rem; }
+            .mode-selector { grid-template-columns: 1fr; }
+            .subject-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .subject-btn { font-size: 1.2rem; padding: 14px 10px; }
+            #question-box { font-size: 1.25rem; padding: 20px 16px; }
+            .options-grid { grid-template-columns: 1fr; gap: 10px; }
+            .option-btn { font-size: 1.1rem; padding: 14px; }
+            .lifelines-Need-wrapper { flex-direction: column; align-items: stretch; }
+            .powerups-group, .system-controls-group { justify-content: center; }
+            #scratchpad-modal { right: 10px; left: 10px; width: auto; bottom: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Interactive Colorful Canvas World -->
+<canvas id="bg-canvas" title="Click floating bubbles & shapes to pop them!"></canvas>
+
+<!-- Global Top Interactive Controls (Theme Switcher, Orb Spawner, Trophy Room, Music) -->
+<div id="global-top-bar">
+    <div class="top-bar-group">
+        <span style="font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 0.85rem; color: #475569; padding-left: 4px;">🎮 Arena:</span>
+        <button class="theme-pill active" data-theme="candy" onclick="setWorldTheme('candy', this)">⚡ Cyber</button>
+        <button class="theme-pill" data-theme="space" onclick="setWorldTheme('space', this)">🚀 Galactic</button>
+        <button class="theme-pill" data-theme="ocean" onclick="setWorldTheme('ocean', this)">🌊 Deep Sea</button>
+        <button class="theme-pill" data-theme="jungle" onclick="setWorldTheme('jungle', this)">🐉 Dragon</button>
+    </div>
+
+    <div class="top-bar-group">
+        <span style="font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 0.85rem; color: #0F172A; background: #DCFCE7; border: 1.5px solid #22C55E; padding: 4px 10px; border-radius: 999px;" title="Orbs Blasted!">🎯 Orbs: <span id="orb-pop-counter">0</span></span>
+        <button class="toy-btn" onclick="spawnBubbleBurst()" title="Spawn extra Power Orbs to blast!">⚡ Spawn Orbs!</button>
+        <button class="toy-btn" style="background: linear-gradient(135deg, #A855F7, #6366F1); color: white; box-shadow: 0 3px 0 #4338CA;" onclick="openTrophyModal()">🏅 Badges (<span id="top-badge-count">0</span>)</button>
+        <div id="menu-music-toggle" onclick="toggleMusic()" title="Toggle Background Music">🔈</div>
+    </div>
+</div>
+
+<div id="app-container">
+    
+    <!-- 0. Login Screen -->
+    <div id="login-screen" class="screen active">
+        <div class="floating-bg">
+            <span style="left: 5%; animation-duration: 14s;" title="Click to Blast! +3 Coins">⚡</span>
+            <span style="left: 88%; animation-duration: 16s; animation-delay: 1s;" title="Click to Blast! +3 Coins">💎</span>
+            <span style="left: 8%; animation-duration: 13s; animation-delay: 3s;" title="Click to Blast! +3 Coins">📐</span>
+            <span style="left: 90%; animation-duration: 15s; animation-delay: 4s;" title="Click to Blast! +3 Coins">🚀</span>
+            <span style="left: 12%; animation-duration: 17s; animation-delay: 2s;" title="Click to Blast! +3 Coins">π</span>
+            <span style="left: 85%; animation-duration: 14s; animation-delay: 5s;" title="Click to Blast! +3 Coins">🔢</span>
+        </div>
+        <div class="mascot"><div class="mascot-inner" id="login-mascot-preview">🥷</div></div>
+
+        <h1>SOF Maths Olympiad<br><span style="font-size: 1.85rem;">Champions Arena (Ages 8–12)</span></h1>
+        <p class="hero-subtitle">🎯 Hover & click the glowing Power Orbs around the screen to lock-on & blast them for bonus Coins!</p>
+
+        <p style="font-weight: 900; font-size: 1rem; color: var(--accent2); margin-bottom: 8px; z-index: 2;">1. Choose Your Olympiad Hero Avatar ⚡</p>
+        <div class="avatar-selection" id="avatar-selection">
+            <div class="avatar-option selected" title="Cyber Ninja">🥷</div>
+            <div class="avatar-option" title="Space Ranger">🧑‍🚀</div>
+            <div class="avatar-option" title="Math Mage">🧙‍♂️</div>
+            <div class="avatar-option" title="Mecha Bot">🤖</div>
+            <div class="avatar-option" title="Dragon Knight">🐉</div>
+            <div class="avatar-option" title="Swift Fox">🦊</div>
+            <div class="avatar-option" title="Volt Striker">⚡</div>
+            <div class="avatar-option" title="Logic Detective">🕵️</div>
+            <div class="avatar-option" title="Code Hacker">👩‍💻</div>
+            <div class="avatar-option" title="Apex Lion">🦁</div>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px; z-index: 2; flex-wrap: wrap; justify-content: center;">
+            <span style="font-weight: 900; font-size: 1rem; color: var(--accent2);">2. Enter Your Player Profile</span>
+            <button type="button" class="toy-btn" onclick="fillRandomGamerTag()" style="font-size: 0.8rem; padding: 4px 12px;">🎲 Random Gamer Tag</button>
+        </div>
+        <div class="login-inputs-row">
+            <input type="text" id="playerName" class="login-input" placeholder="Your Gamer Tag or Name (e.g. PixelNinja)" autocomplete="off">
+            <input type="email" id="playerEmail" class="login-input" placeholder="Email Address (or click Random Gamer Tag)" autocomplete="off">
+        </div>
+        
+        <button class="action-btn" id="login-btn" style="margin-top: 16px; z-index: 2; position: relative;">Enter Arena! 🚀</button>
+    </div>
+
+    <!-- 1. Main Menu Screen -->
+    <div id="menu-screen" class="screen">
+        <div class="floating-bg">
+            <span style="left: 4%; animation-duration: 13s;">⚡</span>
+            <span style="left: 90%; animation-duration: 15s; animation-delay: 2s;">➗</span>
+            <span style="left: 7%; animation-duration: 14s; animation-delay: 1s;">📐</span>
+            <span style="left: 88%; animation-duration: 16s; animation-delay: 3s;">💎</span>
+            <span style="left: 6%; animation-duration: 12s; animation-delay: 4s;">🧮</span>
+            <span style="left: 91%; animation-duration: 15s; animation-delay: 5s;">🚀</span>
+        </div>
+        <div class="mascot"><div class="mascot-inner" id="menu-mascot">🏆</div></div>
+        <h1>SOF Maths Olympiad</h1>
+        <p class="hero-subtitle">Select your Game Mode & Grade Level (Classes 3–6) to start!</p>
+
+        <!-- Game Mode Selection Cards -->
+        <div class="mode-selector">
+            <div class="mode-card active" data-mode="quest" onclick="selectGameMode('quest', this)">
+                <div class="mode-card-icon">🏰</div>
+                <div class="mode-card-title">Olympiad Quest</div>
+                <div class="mode-card-desc">4 Tiers • 3 Lives • Power-ups</div>
+            </div>
+            <div class="mode-card" data-mode="blitz" onclick="selectGameMode('blitz', this)">
+                <div class="mode-card-icon">⚡</div>
+                <div class="mode-card-title">Speed Blitz</div>
+                <div class="mode-card-desc">60s Rapid Fire • High Score</div>
+            </div>
+            <div class="mode-card" data-mode="zen" onclick="selectGameMode('zen', this)">
+                <div class="mode-card-icon">🧘</div>
+                <div class="mode-card-title">Zen Practice</div>
+                <div class="mode-card-desc">No Timer • Unlimited Lives</div>
+            </div>
+        </div>
+        
+        <div style="margin-bottom: 18px; z-index: 2; position: relative; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center;">
+            <label style="display: inline-flex; align-items: center; cursor: pointer; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 1rem; color: var(--danger-dark); background: white; padding: 8px 18px; border-radius: 999px; border: 2px solid #FECACA; box-shadow: 0 3px 0 #FCA5A5; transition: all 0.2s;">
+                <input type="checkbox" id="hard-mode-toggle" style="margin-right: 10px; transform: scale(1.35); cursor: pointer;">
+                🔥 Hard Mode (60s Timer + Bonus Points)
+            </label>
+        </div>
+
+        <div class="subject-grid">
+            <button class="subject-btn" data-class="Class 3">
+                <span>Class 3 🏆</span>
+                <span class="class-sub">4-Digit Numbers • Patterns • Time</span>
+            </button>
+            <button class="subject-btn" data-class="Class 4">
+                <span>Class 4 🏆</span>
+                <span class="class-sub">Fractions • Geometry • Factors</span>
+            </button>
+            <button class="subject-btn" data-class="Class 5">
+                <span>Class 5 🏆</span>
+                <span class="class-sub">Decimals • Angles • Percentages</span>
+            </button>
+            <button class="subject-btn" data-class="Class 6">
+                <span>Class 6 🏆</span>
+                <span class="class-sub">Integers • Algebra • Ratios</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 2. Professional Quiz Game Screen -->
+    <div id="game-screen" class="screen">
+        <!-- Top Profile & Utility Row -->
+        <div class="quiz-top-header">
+            <div id="player-badge">
+                <span class="player-avatar-circle" id="display-avatar">🤓</span>
+                <span id="display-name">Player</span>
+                <span class="player-rank-pill" id="display-rank">Math Explorer</span>
+            </div>
+
+            <div class="quiz-header-actions">
+                <div class="coin-pill" title="Star Coins Earned">
+                    🪙 <span id="coin-counter">0</span>
+                </div>
+                <button class="utility-pill-btn" id="scratchpad-toggle-btn" onclick="toggleScratchpad()" title="Open Rough Work Notepad (Shortcut: S)">
+                    ✏️ Rough Work
+                </button>
+                <button class="utility-pill-btn" onclick="speakCurrentQuestion()" title="Read Question Aloud">
+                    🔊 Listen
+                </button>
+            </div>
+        </div>
+
+        <!-- Structured HUD Dashboard -->
+        <div id="hud">
+            <div class="hud-stat-card">
+                <span class="hud-stat-label">Class & Mode</span>
+                <div class="hud-stat-value" id="hud-subject" style="color: var(--primary);">Class 3</div>
+            </div>
+            <div class="hud-stat-card">
+                <span class="hud-stat-label">Current Tier</span>
+                <div class="hud-stat-value" id="hud-phase" style="color: var(--accent2);">⭐ Tier: 1</div>
+            </div>
+            <div class="hud-stat-card">
+                <span class="hud-stat-label">Lives Left</span>
+                <div class="hud-stat-value" id="hud-lives">❤️❤️❤️</div>
+            </div>
+            <div class="hud-stat-card">
+                <span class="hud-stat-label">Time Remaining</span>
+                <div class="hud-stat-value" style="flex-direction: column; width: 100%; gap: 4px;">
+                    <div id="hud-timer" style="color: var(--danger);">⏱️ 120s</div>
+                    <div style="width: 100%; height: 6px; background: #E2E8F0; border-radius: 999px; overflow: hidden;">
+                        <div id="timer-bar" style="height: 100%; width: 100%; background: var(--success); transition: width 1s linear, background-color 0.5s ease;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="hud-stat-card">
+                <span class="hud-stat-label">Tier Score</span>
+                <div class="hud-stat-value" id="hud-score" style="color: var(--success-dark);">
+                    Score: <span id="score-counter" style="font-size: 1.35rem;">0</span> / 20
+                </div>
+            </div>
+        </div>
+
+        <!-- Streak Banner -->
+        <div id="hud-streak" style="color: #F59E0B; display: none; font-weight: 900; font-size: 1.05rem; margin-bottom: 8px; background: #FFFBEB; padding: 4px 16px; border-radius: 999px; border: 2px solid #FDE68A;"></div>
+        
+        <!-- Tier Progress Bar -->
+        <div class="phase-progress-wrapper">
+            <div class="phase-progress-labels">
+                <span id="progress-tier-label">Tier 1 Progress</span>
+                <span id="progress-pct-label">0% to Next Tier</span>
+            </div>
+            <div class="phase-progress-container" title="Tier Progress">
+                <div class="phase-progress-bar" id="phase-progress-bar"></div>
+            </div>
+        </div>
+
+        <!-- Question Metadata & Companion Row -->
+        <div class="question-stage-header">
+            <div class="question-meta-pills">
+                <span class="topic-badge" id="question-topic-badge">🧩 Logical Reasoning</span>
+                <span class="difficulty-badge" id="question-diff-badge">Tier 1 • +2 Pts</span>
+            </div>
+            <div class="avatar-companion-row">
+                <div id="avatar" class="avatar">🙂</div>
+                <div class="companion-speech" id="companion-speech">You've got this! 💡</div>
+            </div>
+        </div>
+
+        <!-- Main Question Display Card -->
+        <div id="question-box">Question goes here?</div>
+
+        <!-- Smart Hint Banner -->
+        <div id="hint-banner">
+            <span id="hint-text">💡 Hint: Look carefully at the pattern!</span>
+            <button onclick="document.getElementById('hint-banner').style.display='none'" style="background:none;border:none;font-weight:900;color:#92400E;font-size:1rem;">✕</button>
+        </div>
+        
+        <!-- 4 Tactile Options Grid -->
+        <div class="options-grid" id="options-container">
+            <!-- Buttons injected by JS -->
+        </div>
+
+        <!-- Power-ups & System Controls Bar -->
+        <div class="lifelines-Need-wrapper game-controls">
+            <div class="powerups-group">
+                <button class="control-btn powerup-5050" id="fifty-fifty-btn" onclick="useFiftyFifty()" title="Removes 2 wrong answers (Shortcut: F)">
+                    🌗 50/50
+                </button>
+                <button class="control-btn powerup-freeze" id="freeze-btn" onclick="useTimeFreeze()" title="Freezes timer for 15 seconds!">
+                    ❄️ Freeze 15s
+                </button>
+                <button class="control-btn powerup-hint" id="hint-btn" onclick="useSmartHint()" title="Get a helpful clue! (Shortcut: H)">
+                    💡 Hint
+                </button>
+                <button class="control-btn powerup-skip" id="skip-btn" onclick="useSkipQuestion()" title="Skip this question safely!">
+                    ⏭️ Skip
+                </button>
+            </div>
+
+            <div class="system-controls-group">
+                <button class="control-btn" onclick="pauseGame()">⏸️ Pause</button>
+                <button class="control-btn" onclick="toggleMusic()" id="game-music-toggle">🔈 Music Off</button>
+                <button class="control-btn" style="background: #FEE2E2; border-color: #FCA5A5; color: #B91C1C; box-shadow: 0 4px 0 #F87171;" onclick="finishGame()">⏹️ Quit</button>
+            </div>
+        </div>
+
+        <!-- Answer Feedback Overlay -->
+        <div id="feedback-overlay">
+            <div id="feedback-msg">Correct!</div>
+            <div id="feedback-sub">Awesome calculation!</div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div id="pause-overlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); display: none; justify-content: center; align-items: center; flex-direction: column; z-index: 40; border-radius: 28px;">
+            <h2 style="font-size: 3rem; color: var(--accent2); margin-bottom: 12px;">Game Paused ⏸️</h2>
+            <p style="font-weight: 800; color: var(--text-muted); margin-bottom: 20px;">Take a deep breath! Ready to jump back in?</p>
+            <button class="action-btn" onclick="resumeGame()">Resume Game ▶️</button>
+            <button class="action-btn" style="background: linear-gradient(180deg, #EF4444, #DC2626); color: white; border-color: #FCA5A5; box-shadow: 0 6px 0 #991B1B; margin-top: 14px;" onclick="finishGame()">End Game ⏹️</button>
+        </div>
+    </div>
+
+    <!-- 3. Phase Complete Screen -->
+    <div id="phase-screen" class="screen">
+        <h2>🎉 Tier Complete! 🎉</h2>
+        <div id="level-map" style="display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 420px; margin: 26px 0; position: relative;">
+            <div style="position: absolute; top: 50%; left: 0; right: 0; height: 8px; background: #cbd5e1; z-index: 1; border-radius: 4px; transform: translateY(-50%);"></div>
+            <div id="map-line" style="position: absolute; top: 50%; left: 0; height: 8px; background: var(--success); z-index: 1; width: 0%; transition: width 1s ease; border-radius: 4px; transform: translateY(-50%);"></div>
+            <!-- Nodes injected by JS -->
+        </div>
+        <p id="phase-msg" style="font-size: 1.35rem; font-weight: 800; text-align: center; margin-bottom: 18px; line-height: 1.5;">
+            You scored enough points!<br>Get ready for a harder challenge.
+        </p>
+        <button class="action-btn" id="next-phase-btn">Start Next Tier! 🚀</button>
+    </div>
+
+    <!-- 4. Game Over / Victory Screen -->
+    <div id="victory-screen" class="screen">
+        <h1 style="color: #D97706; font-size: 3.2rem; text-shadow: 2px 2px 0px #FEF08A;">🏆 OLYMPIAD CHAMPION! 🏆</h1>
+        
+        <div class="certificate-box">
+            <div style="font-size: 0.82rem; font-weight: 900; letter-spacing: 1.5px; color: #B45309; text-transform: uppercase;">Official SOF Maths Olympiad Certificate</div>
+            <div style="font-size: 2rem; font-family: 'Fredoka One', cursive; color: #1E293B; margin: 6px 0;" id="cert-player-name">Champion</div>
+            <p id="victory-msg" style="font-size: 1.15rem; font-weight: 800; color: #475569; margin: 8px 0;">
+                You conquered all 4 Tiers!<br>You are a Math Genius! 🧠⚡
+            </p>
+        </div>
+
+        <div class="stats-summary-grid">
+            <div class="stat-pill-box">
+                <div style="font-size: 0.75rem; font-weight: 800; color: #64748B;">ACCURACY</div>
+                <div style="font-size: 1.4rem; font-family: 'Fredoka One', cursive; color: var(--success-dark);" id="victory-accuracy">100%</div>
+            </div>
+            <div class="stat-pill-box">
+                <div style="font-size: 0.75rem; font-weight: 800; color: #64748B;">BEST STREAK</div>
+                <div style="font-size: 1.4rem; font-family: 'Fredoka One', cursive; color: #F59E0B;" id="victory-streak">0 🔥</div>
+            </div>
+            <div class="stat-pill-box">
+                <div style="font-size: 0.75rem; font-weight: 800; color: #64748B;">COINS EARNED</div>
+                <div style="font-size: 1.4rem; font-family: 'Fredoka One', cursive; color: var(--accent2);" id="victory-coins">+50 🪙</div>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;">
+            <button class="action-btn" onclick="resetToMenu()">Play Again 🔄</button>
+            <button class="action-btn" style="background: linear-gradient(180deg, #6366F1, #4338CA); color: white; border-color: #A5B4FC; box-shadow: 0 6px 0 #312E81;" onclick="openTrophyModal()">View Badges 🏅</button>
+        </div>
+    </div>
+
+    <!-- 5. Game Over / Lose Screen -->
+    <div id="game-over-screen" class="screen">
+        <h1 style="color: var(--danger); font-size: 3.4rem; text-shadow: 2px 2px 0px #FEE2E2;">💔 GAME OVER 💔</h1>
+        <p id="game-over-msg" style="font-size: 1.35rem; font-weight: 800; text-align: center; margin: 16px 0; line-height: 1.5;">
+            You ran out of lives!<br>Don't give up, try again!
+        </p>
+        <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+            <button class="action-btn" onclick="resetToMenu()">Try Again 🔄</button>
+            <button class="action-btn" id="revive-btn" style="background: linear-gradient(180deg, #22C55E, #16A34A); box-shadow: 0 6px 0 #15803D; color: white; border-color: #86EFAC;" onclick="triggerRevive()">Revive! 💖</button>
+        </div>
+    </div>
+
+    <!-- 6. Custom Alert Overlay -->
+    <div id="alert-overlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.96); backdrop-filter: blur(8px); display: none; justify-content: center; align-items: center; flex-direction: column; z-index: 200; padding: 30px; text-align: center; border-radius: 28px;">
+        <h2 style="font-size: 3rem; color: var(--danger); margin-bottom: 15px; animation: bounce 2s infinite;">Oops! 🛑</h2>
+        <p id="alert-msg" style="font-size: 1.4rem; font-weight: 800; color: var(--text-dark); margin-bottom: 24px; line-height: 1.5; max-width: 90%;"></p>
+        <button class="action-btn" onclick="document.getElementById('alert-overlay').style.display = 'none';">Got it!</button>
+    </div>
+
+</div>
+
+<!-- Interactive Rough Work Scratchpad Modal -->
+<div id="scratchpad-modal">
+    <div class="scratchpad-header">
+        <span>✏️ Rough Work Scratchpad</span>
+        <button onclick="toggleScratchpad()" style="background: rgba(255,255,255,0.2); border: none; color: white; width: 28px; height: 28px; border-radius: 50%; font-weight: 900;">✕</button>
+    </div>
+    <div class="scratchpad-tools">
+        <div style="display: flex; gap: 8px; align-items: center;">
+            <div class="pen-color-dot active" style="background: #1E293B;" onclick="setScratchColor('#1E293B', this)"></div>
+            <div class="pen-color-dot" style="background: #4361EE;" onclick="setScratchColor('#4361EE', this)"></div>
+            <div class="pen-color-dot" style="background: #FF5E7E;" onclick="setScratchColor('#FF5E7E', this)"></div>
+            <div class="pen-color-dot" style="background: #16A34A;" onclick="setScratchColor('#16A34A', this)"></div>
+        </div>
+        <div style="display: flex; gap: 6px;">
+            <button onclick="setScratchColor('#FFFFFF', this)" style="padding: 4px 10px; border-radius: 8px; border: 1px solid #CBD5E1; background: white; font-weight: 800; font-size: 0.78rem;">🧽 Eraser</button>
+            <button onclick="clearScratchpad()" style="padding: 4px 10px; border-radius: 8px; border: 1px solid #FCA5A5; background: #FEE2E2; color: #B91C1C; font-weight: 800; font-size: 0.78rem;">🗑️ Clear</button>
+        </div>
+    </div>
+    <canvas id="scratch-canvas" width="340" height="240"></canvas>
+</div>
+
+<!-- Trophy Room & Achievements Modal -->
+<div id="trophy-modal" onclick="if(event.target===this) closeTrophyModal()">
+    <div class="trophy-card">
+        <h2 style="font-size: 2.2rem; color: #D97706;">🏅 Olympiad Trophy Room</h2>
+        <p style="font-weight: 800; color: var(--text-muted); font-size: 0.95rem; margin-top: 4px;">Unlock badges by mastering math challenges!</p>
+        
+        <div style="display: flex; justify-content: center; gap: 16px; margin-top: 14px; flex-wrap: wrap;">
+            <div class="coin-pill">🪙 Total Coins: <span id="modal-total-coins">0</span></div>
+            <div class="coin-pill" style="background: #EEF2FF; border-color: #6366F1; color: #4338CA;">🌟 Best Score: <span id="modal-best-score">0</span></div>
+        </div>
+
+        <div class="badges-grid" id="badges-grid-container">
+            <!-- Populated by JS -->
+        </div>
+
+        <button class="action-btn" style="padding: 10px 30px; font-size: 1.15rem;" onclick="closeTrophyModal()">Awesome! 👍</button>
+    </div>
+</div>
+
+<!-- Live Achievement Toast -->
+<div id="achievement-toast">
+    <span style="font-size: 2rem;" id="toast-icon">🏅</span>
+    <div>
+        <div style="font-size: 0.75rem; color: #FFD166; text-transform: uppercase; letter-spacing: 1px;">Badge Unlocked!</div>
+        <div style="font-size: 1.05rem;" id="toast-title">First Spark</div>
+    </div>
+</div>
+
+<script>
+    // --- Fail-Safe Audio System ---
+    let audioCtx = null;
+    let audioEnabled = true;
+
+    function initAudio() {
+        if (!audioEnabled) return;
+        try {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContext) {
+                audioEnabled = false;
+                return;
+            }
+            if (!audioCtx) audioCtx = new AudioContext();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        } catch (e) {
+            audioEnabled = false;
+            console.warn("Audio blocked or unsupported.");
+        }
+    }
+
+    function playCorrectSound() {
+        if (!audioEnabled || !audioCtx) return;
+        try {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); 
+            osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); 
+            osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2); 
+            gain.gain.setValueAtTime(0.4, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.4);
+        } catch(e) {}
+    }
+
+    function playWrongSound() {
+        if (!audioEnabled || !audioCtx) return;
+        try {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.3);
+        } catch(e) {}
+    }
+
+    function playPopSound() {
+        if (!audioEnabled) return;
+        try {
+            if (!audioCtx) initAudio();
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(620, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(140, audioCtx.currentTime + 0.1);
+            gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.1);
+        } catch(e) {}
+    }
+
+    function playLevelUpSound() {
+        if (!audioEnabled || !audioCtx) return;
+        try {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.type = 'triangle'; 
+            const now = audioCtx.currentTime;
+            osc.frequency.setValueAtTime(261.63, now);        
+            osc.frequency.setValueAtTime(329.63, now + 0.08); 
+            osc.frequency.setValueAtTime(392.00, now + 0.16); 
+            osc.frequency.setValueAtTime(523.25, now + 0.24); 
+            osc.frequency.setValueAtTime(659.25, now + 0.32); 
+            osc.frequency.setValueAtTime(783.99, now + 0.40); 
+            gain.gain.setValueAtTime(0.35, now);
+            gain.gain.setValueAtTime(0.35, now + 0.45);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.8);
+            osc.start(now);
+            osc.stop(now + 0.8);
+        } catch(e) {}
+    }
+
+    // --- SOF Maths Olympiad Syllabus - 240 Unique Questions (Classes 3 to 6) ---
+    const questionBank = {
+        "Class 3": {
+            1: [
+                { q: "What comes next in the pattern? 2, 4, 6, 8, __?", o: ["9", "10", "11", "12"], a: 1 },
+                { q: "What is the place value of 5 in 6,543?", o: ["5", "50", "500", "5000"], a: 2 },
+                { q: "Identify the odd one out: Apple, Mango, Potato, Banana.", o: ["Apple", "Mango", "Potato", "Banana"], a: 2 },
+                { q: "Calculate: 4500 + 3200 = ?", o: ["7600", "7700", "7800", "6700"], a: 1 },
+                { q: "If A=1, B=2, C=3, what is the code for CAB?", o: ["312", "123", "231", "321"], a: 0 },
+                { q: "Which fraction is the largest?", o: ["1/2", "1/4", "1/3", "1/5"], a: 0 },
+                { q: "How many days are there in a Leap Year?", o: ["364", "365", "366", "367"], a: 2 },
+                { q: "What is the Roman numeral for 39?", o: ["XXXIX", "XXIX", "IXL", "XL"], a: 0 },
+                { q: "Find the odd shape out: Circle, Triangle, Square, Rectangle.", o: ["Circle", "Triangle", "Square", "Rectangle"], a: 0 },
+                { q: "If 1 pen costs ₹15, what is the cost of 4 pens?", o: ["₹45", "₹50", "₹60", "₹75"], a: 2 },
+                { q: "What comes next? A, C, E, G, __?", o: ["H", "I", "J", "K"], a: 1 },
+                { q: "Solve: 7 x 8 = ?", o: ["54", "56", "64", "48"], a: 1 },
+                { q: "How many grams make 2 kilograms?", o: ["200g", "1000g", "2000g", "5000g"], a: 2 },
+                { q: "If today is Monday, what day will it be after 3 days?", o: ["Wednesday", "Thursday", "Friday", "Tuesday"], a: 1 },
+                { q: "What is 999 + 1?", o: ["9910", "1000", "100", "10000"], a: 1 }
+            ],
+            2: [
+                { q: "Ravi is 5th from the left and 6th from the right in a row. How many people are there?", o: ["10", "11", "12", "9"], a: 0 },
+                { q: "What is the smallest 4-digit number formed by 2, 0, 4, 1?", o: ["0124", "1024", "1204", "1240"], a: 1 },
+                { q: "A movie starts at 3:15 PM and ends at 5:30 PM. How long is it?", o: ["2 hrs", "2 hrs 15 mins", "2 hrs 30 mins", "1 hr 15 mins"], a: 1 },
+                { q: "Solve: 125 ÷ 5 = ?", o: ["20", "25", "30", "15"], a: 1 },
+                { q: "If WATER is coded as VZSDQ, what is the code for FIRE?", o: ["EHQD", "GJQF", "EHPD", "EHQE"], a: 0 },
+                { q: "Which of the following is equivalent to 3/6?", o: ["1/4", "1/3", "1/2", "2/3"], a: 2 },
+                { q: "What is 1/4 of 100?", o: ["20", "25", "40", "50"], a: 1 },
+                { q: "A bag has 3 red, 2 blue, and 5 green balls. Total balls?", o: ["8", "9", "10", "11"], a: 2 },
+                { q: "If the temperature is 100°C, what is happening to the water?", o: ["Freezing", "Melting", "Boiling", "Nothing"], a: 2 },
+                { q: "How many vertices (corners) does a cube have?", o: ["6", "8", "12", "4"], a: 1 },
+                { q: "How many 50-paise coins make ₹10?", o: ["10", "15", "20", "25"], a: 2 },
+                { q: "Complete the series: 10, 20, 40, 70, __?", o: ["110", "100", "90", "80"], a: 0 },
+                { q: "Which number has a 7 in the tens place?", o: ["4752", "4572", "4527", "7452"], a: 1 },
+                { q: "Subtract: 5000 - 1234 = ?", o: ["3766", "3866", "3776", "4766"], a: 0 },
+                { q: "How many edges does a cylinder have?", o: ["0", "1", "2", "3"], a: 2 }
+            ],
+            3: [
+                { q: "If ▵ = 5 and ◯ = 10, what is ▵ + ▵ + ◯?", o: ["15", "20", "25", "30"], a: 1 },
+                { q: "Choose the odd one out: 12, 14, 18, 21, 24.", o: ["14", "18", "21", "24"], a: 2 },
+                { q: "Sonia bought 3 toys for ₹120 each. She gave ₹500. Change?", o: ["₹120", "₹140", "₹160", "₹180"], a: 1 },
+                { q: "What is the perimeter of a triangle with sides 4cm, 5cm, 6cm?", o: ["10cm", "15cm", "12cm", "20cm"], a: 1 },
+                { q: "A tank holds 50 liters. If 23 liters leak out, how much is left?", o: ["27 L", "37 L", "26 L", "17 L"], a: 0 },
+                { q: "Select the next term: Z1, Y2, X3, __?", o: ["V4", "W4", "W5", "U4"], a: 1 },
+                { q: "How many months in a year have exactly 30 days?", o: ["4", "5", "6", "7"], a: 0 },
+                { q: "If 'cat' is 'dog' and 'dog' is 'rat', what barks?", o: ["Cat", "Dog", "Rat", "None"], a: 2 },
+                { q: "Find the missing number: 8, 16, 24, ?, 40", o: ["30", "32", "34", "36"], a: 1 },
+                { q: "Multiply the largest 2-digit number by 10.", o: ["990", "1000", "999", "900"], a: 0 },
+                { q: "What is half of 250?", o: ["100", "125", "150", "175"], a: 1 },
+                { q: "The pictograph shows 1 🍎 = 5 apples. 4 🍎 means?", o: ["4 apples", "9 apples", "20 apples", "25 apples"], a: 2 },
+                { q: "Divide 144 by 12.", o: ["10", "12", "14", "11"], a: 1 },
+                { q: "Which of these is a symmetrical letter?", o: ["F", "G", "A", "J"], a: 2 },
+                { q: "What fraction of a day is 6 hours?", o: ["1/2", "1/3", "1/4", "1/6"], a: 2 }
+            ],
+            4: [
+                { q: "If yesterday was Sunday, what day will it be 3 days from today?", o: ["Wednesday", "Thursday", "Friday", "Saturday"], a: 1 },
+                { q: "Which number is a multiple of both 3 and 5?", o: ["10", "12", "15", "20"], a: 2 },
+                { q: "There are 4 rows of chairs. Each row has 12 chairs. Total?", o: ["40", "44", "48", "52"], a: 2 },
+                { q: "Look at the pattern: 1, 3, 6, 10, 15, __?", o: ["18", "20", "21", "25"], a: 2 },
+                { q: "A square has a side of 7 cm. What is its perimeter?", o: ["14 cm", "21 cm", "28 cm", "49 cm"], a: 2 },
+                { q: "If M=13, N=14, O=15, what is P?", o: ["15", "16", "17", "18"], a: 1 },
+                { q: "How many grams are in 3.5 Kilograms?", o: ["350g", "3500g", "35000g", "3050g"], a: 1 },
+                { q: "Solve: (12 + 8) - 5 x 2 = ?", o: ["10", "20", "30", "0"], a: 0 },
+                { q: "Which fraction is smaller: 1/3 or 1/5?", o: ["1/3", "1/5", "Equal", "Cannot tell"], a: 1 },
+                { q: "How many lines of symmetry does a rectangle have?", o: ["1", "2", "4", "Infinite"], a: 1 },
+                { q: "A clock shows 3:00. What angle is formed by the hands?", o: ["45°", "90°", "180°", "360°"], a: 1 },
+                { q: "If 1st is Monday, what is the 15th of the month?", o: ["Monday", "Tuesday", "Sunday", "Wednesday"], a: 0 },
+                { q: "Subtract: 10,000 - 9,999 = ?", o: ["1", "10", "0", "11"], a: 0 },
+                { q: "How many quarters (1/4) make 2 whole apples?", o: ["4", "6", "8", "10"], a: 2 },
+                { q: "If top is bottom, left is?", o: ["Right", "Up", "Down", "Center"], a: 0 }
+            ]
+        },
+        "Class 4": {
+            1: [
+                { q: "If you face North and turn 90° clockwise, which direction do you face?", o: ["South", "East", "West", "North-East"], a: 1 },
+                { q: "What is the successor of 99,999?", o: ["1,00,000", "99,998", "10,000", "9,99,999"], a: 0 },
+                { q: "If A is 1, B is 2, what is the sum of D + E?", o: ["7", "8", "9", "10"], a: 2 },
+                { q: "How many zeroes are there in One Lakh?", o: ["4", "5", "6", "7"], a: 1 },
+                { q: "Which is a solid shape (3D)?", o: ["Circle", "Square", "Sphere", "Triangle"], a: 2 },
+                { q: "Identify the odd one: 10, 20, 30, 35, 40.", o: ["20", "30", "35", "40"], a: 2 },
+                { q: "Calculate: 125 x 4 = ?", o: ["400", "450", "500", "600"], a: 2 },
+                { q: "Which fraction is equal to 1/2?", o: ["2/5", "3/6", "4/10", "3/4"], a: 1 },
+                { q: "If the mirror is on the right of 'B', what does the image look like?", o: ["B", "d", "p", "q"], a: 1 },
+                { q: "Add: 2.5 kg + 1.5 kg = ?", o: ["3 kg", "3.5 kg", "4 kg", "4.5 kg"], a: 2 },
+                { q: "Find the perimeter of a square with side 8cm.", o: ["16cm", "24cm", "32cm", "64cm"], a: 2 },
+                { q: "What is the 5th multiple of 8?", o: ["32", "40", "48", "56"], a: 1 },
+                { q: "A year has 365 days. How many weeks is that?", o: ["50", "52", "54", "56"], a: 1 },
+                { q: "Find the missing term: 3, 6, 9, 12, __", o: ["14", "15", "16", "18"], a: 1 },
+                { q: "How many lines of symmetry in a square?", o: ["2", "3", "4", "Infinite"], a: 2 }
+            ],
+            2: [
+                { q: "Which number is a factor of 24?", o: ["5", "7", "8", "10"], a: 2 },
+                { q: "If today is the 3rd of March (Tuesday), what day is the 10th of March?", o: ["Monday", "Tuesday", "Wednesday", "Sunday"], a: 1 },
+                { q: "What is 3/4 + 1/4?", o: ["4/8", "1", "2/4", "1/2"], a: 1 },
+                { q: "Convert 4 meters into centimeters.", o: ["40 cm", "400 cm", "4000 cm", "4 cm"], a: 1 },
+                { q: "Ria is facing East. She turns 180°. Where is she facing now?", o: ["North", "South", "West", "East"], a: 2 },
+                { q: "Find the area of a rectangle: Length = 10m, Width = 5m.", o: ["30 sq m", "40 sq m", "50 sq m", "15 sq m"], a: 2 },
+                { q: "Which number is prime?", o: ["9", "15", "17", "21"], a: 2 },
+                { q: "Write in decimals: Five tenths.", o: ["0.05", "5.10", "0.5", "50.0"], a: 2 },
+                { q: "Find the odd one out: Car, Bus, Bicycle, Ship.", o: ["Car", "Bus", "Bicycle", "Ship"], a: 3 },
+                { q: "Subtract: 1 - 1/3 = ?", o: ["2/3", "1/3", "1", "0"], a: 0 },
+                { q: "A movie is 135 minutes long. How many hours and minutes is that?", o: ["1 hr 35 min", "2 hr 15 min", "2 hr 35 min", "3 hr"], a: 1 },
+                { q: "If BALL is coded as 2-1-12-12, what is CAT?", o: ["3-1-20", "3-2-21", "4-1-20", "3-1-19"], a: 0 },
+                { q: "Solve: 2500 ÷ 50 = ?", o: ["5", "50", "500", "25"], a: 1 },
+                { q: "Which geometrical shape has 6 faces?", o: ["Sphere", "Cylinder", "Cube", "Cone"], a: 2 },
+                { q: "How many vertices does a triangle have?", o: ["2", "3", "4", "0"], a: 1 }
+            ],
+            3: [
+                { q: "Find the LCM of 4 and 6.", o: ["10", "12", "24", "2"], a: 1 },
+                { q: "1 liter = ___ milliliters?", o: ["100", "1000", "10000", "10"], a: 1 },
+                { q: "If DOG : PUPPY, then CAT : ?", o: ["Cub", "Kitten", "Calf", "Foal"], a: 1 },
+                { q: "Simplify: (4 x 5) + (10 ÷ 2).", o: ["20", "25", "30", "15"], a: 1 },
+                { q: "What is the equivalent fraction of 3/5 with denominator 20?", o: ["9/20", "12/20", "15/20", "6/20"], a: 1 },
+                { q: "A rectangle has perimeter 20cm and length 6cm. What is its breadth?", o: ["4cm", "8cm", "14cm", "3cm"], a: 0 },
+                { q: "Complete the series: 2, 5, 10, 17, __", o: ["24", "25", "26", "27"], a: 2 },
+                { q: "Which of the following is not a polygon?", o: ["Square", "Triangle", "Circle", "Pentagon"], a: 2 },
+                { q: "How many edges does a rectangular prism (cuboid) have?", o: ["8", "10", "12", "6"], a: 2 },
+                { q: "Convert ₹15.50 into paise.", o: ["155 p", "1550 p", "1505 p", "1050 p"], a: 1 },
+                { q: "What is 3/4 of 16?", o: ["8", "12", "10", "14"], a: 1 },
+                { q: "Which number is a composite number?", o: ["7", "11", "13", "15"], a: 3 },
+                { q: "If South-East becomes North, what will South-West become?", o: ["East", "West", "North", "South"], a: 0 },
+                { q: "Find the area of a square with perimeter 16cm.", o: ["8 sq cm", "12 sq cm", "16 sq cm", "20 sq cm"], a: 2 },
+                { q: "What is the sum of the first 3 prime numbers?", o: ["10", "9", "12", "15"], a: 0 }
+            ],
+            4: [
+                { q: "Which letter has no line of symmetry?", o: ["A", "H", "M", "Q"], a: 3 },
+                { q: "A shopkeeper bought 15 boxes. Each holds 12 pens. How many pens?", o: ["150", "160", "170", "180"], a: 3 },
+                { q: "If 1/3 of a number is 15, what is the number?", o: ["5", "30", "45", "60"], a: 2 },
+                { q: "Find the HCF of 15 and 25.", o: ["1", "3", "5", "15"], a: 2 },
+                { q: "A boy runs around a 50m square field twice. Distance covered?", o: ["100m", "200m", "300m", "400m"], a: 3 },
+                { q: "In a certain code, ROAD is URDG. What is SWAN?", o: ["VZDQ", "UYCP", "VZEQ", "UXBP"], a: 0 },
+                { q: "What is 1.5 + 2.7 - 1.2?", o: ["3.0", "4.0", "3.2", "2.8"], a: 0 },
+                { q: "How many triangles can you form with 3 non-collinear points?", o: ["0", "1", "2", "3"], a: 1 },
+                { q: "Find the missing number: 1, 8, 27, 64, __", o: ["100", "120", "125", "144"], a: 2 },
+                { q: "What is the difference between 4/5 and 1/5?", o: ["1/5", "2/5", "3/5", "1"], a: 2 },
+                { q: "A clock strikes 5 times in 4 seconds. How long for 9 strikes?", o: ["8 sec", "9 sec", "10 sec", "12 sec"], a: 0 },
+                { q: "The product of 2 numbers is 36. Their sum is 13. Numbers?", o: ["6, 6", "12, 3", "9, 4", "18, 2"], a: 2 },
+                { q: "Convert 2 days into hours.", o: ["24", "48", "72", "96"], a: 1 },
+                { q: "If 2x = 16, what is x + 5?", o: ["8", "11", "13", "15"], a: 2 },
+                { q: "Which angle is strictly between 90° and 180°?", o: ["Acute", "Right", "Obtuse", "Straight"], a: 2 }
+            ]
+        },
+        "Class 5": {
+            1: [
+                { q: "What is the place value of 7 in 8,765,432?", o: ["7 Lakhs", "70 Lakhs", "70,000", "7,000"], a: 0 },
+                { q: "Which is the water image of the letter 'M'?", o: ["M", "W", "N", "E"], a: 1 },
+                { q: "Convert 3/10 into a decimal.", o: ["0.03", "0.3", "3.0", "3.10"], a: 1 },
+                { q: "What comes next: 5, 10, 20, 40, __?", o: ["60", "70", "80", "100"], a: 2 },
+                { q: "A man faces North and turns 90° left. Where does he face?", o: ["East", "West", "South", "North-West"], a: 1 },
+                { q: "Calculate: 10,000 - 4,500.", o: ["5,000", "5,500", "6,500", "4,500"], a: 1 },
+                { q: "Which fraction is equivalent to 0.5?", o: ["1/4", "1/2", "3/4", "2/3"], a: 1 },
+                { q: "What is the angle of a straight line?", o: ["90°", "180°", "360°", "0°"], a: 1 },
+                { q: "How many zeroes in 1 Crore?", o: ["5", "6", "7", "8"], a: 2 },
+                { q: "Find the odd one out: 2, 4, 6, 9, 12.", o: ["2", "6", "9", "12"], a: 2 },
+                { q: "Find the perimeter of a square with side 12 cm.", o: ["24 cm", "36 cm", "48 cm", "144 cm"], a: 2 },
+                { q: "Solve: 8 x 7 + 4 = ?", o: ["56", "60", "88", "64"], a: 1 },
+                { q: "If apple is coded as 1, banana as 2, what is apple + banana?", o: ["1", "2", "3", "4"], a: 2 },
+                { q: "Which shape has 5 sides?", o: ["Hexagon", "Octagon", "Pentagon", "Decagon"], a: 2 },
+                { q: "Water boils at what temperature in Celsius?", o: ["0°C", "50°C", "100°C", "212°C"], a: 2 }
+            ],
+            2: [
+                { q: "Solve: 2.5 + 3.8 = ?", o: ["5.3", "6.3", "6.13", "5.13"], a: 1 },
+                { q: "Find the area of a rectangle measuring 15m by 8m.", o: ["120 sq m", "46 sq m", "100 sq m", "23 sq m"], a: 0 },
+                { q: "What is the LCM of 12 and 15?", o: ["30", "45", "60", "120"], a: 2 },
+                { q: "If A = 2, B = 4, C = 6... What is D?", o: ["7", "8", "9", "10"], a: 1 },
+                { q: "Convert 2500 ml into liters.", o: ["2.5 L", "25 L", "0.25 L", "250 L"], a: 0 },
+                { q: "A clock shows 6:00. What is the angle between the hands?", o: ["90°", "180°", "270°", "360°"], a: 1 },
+                { q: "What is 20% of 150?", o: ["20", "25", "30", "35"], a: 2 },
+                { q: "The sum of angles in a triangle is?", o: ["90°", "180°", "270°", "360°"], a: 1 },
+                { q: "Which is the smallest prime number?", o: ["0", "1", "2", "3"], a: 2 },
+                { q: "Write 4/5 as a percentage.", o: ["40%", "60%", "80%", "100%"], a: 2 },
+                { q: "Simplify: (15 ÷ 3) + 7", o: ["10", "12", "14", "15"], a: 1 },
+                { q: "Arrange logically: 1. Tree, 2. Seed, 3. Fruit, 4. Plant", o: ["2,4,1,3", "2,1,4,3", "1,2,3,4", "4,2,1,3"], a: 0 },
+                { q: "Identify the mirror image of 'p'.", o: ["q", "b", "d", "p"], a: 0 },
+                { q: "Subtract: 5 - 2.34 = ?", o: ["3.34", "2.66", "3.66", "2.76"], a: 1 },
+                { q: "How many seconds are in 1 hour?", o: ["60", "360", "3600", "6000"], a: 2 }
+            ],
+            3: [
+                { q: "Find the HCF of 24 and 36.", o: ["6", "8", "12", "24"], a: 2 },
+                { q: "If 5 workers build a wall in 4 days, how many days for 10 workers?", o: ["1", "2", "3", "8"], a: 1 },
+                { q: "What is the complementary angle to 55°?", o: ["25°", "35°", "45°", "125°"], a: 1 },
+                { q: "Convert 9/25 into a decimal.", o: ["0.36", "0.45", "0.25", "3.6"], a: 0 },
+                { q: "If the perimeter of a square is 64 cm, what is its area?", o: ["128 sq cm", "256 sq cm", "512 sq cm", "64 sq cm"], a: 1 },
+                { q: "Select the odd one: Cone, Cylinder, Square, Sphere.", o: ["Cone", "Cylinder", "Square", "Sphere"], a: 2 },
+                { q: "Ravi walked 3km North, turned left and walked 4km. Distance from start?", o: ["5km", "7km", "1km", "12km"], a: 0 },
+                { q: "Solve: 3/4 + 1/8 = ?", o: ["4/12", "7/8", "5/8", "1/2"], a: 1 },
+                { q: "What is 15% of ₹500?", o: ["₹50", "₹75", "₹100", "₹150"], a: 1 },
+                { q: "Which letter has vertical symmetry?", o: ["B", "C", "D", "A"], a: 3 },
+                { q: "Freezing point of water in Fahrenheit is?", o: ["0°F", "32°F", "100°F", "212°F"], a: 1 },
+                { q: "Find the missing term: 1, 4, 27, 16, 125, 36, __", o: ["343", "49", "216", "64"], a: 0 },
+                { q: "Evaluate: 4.5 x 2.2 = ?", o: ["8.9", "9.0", "9.9", "10.0"], a: 2 },
+                { q: "How many lines of symmetry does a regular hexagon have?", o: ["3", "4", "6", "Infinite"], a: 2 },
+                { q: "Which is greater: 0.5 or 0.499?", o: ["0.5", "0.499", "Equal", "Cannot tell"], a: 0 }
+            ],
+            4: [
+                { q: "If 2x + 7 = 21, what is x?", o: ["5", "6", "7", "14"], a: 2 },
+                { q: "What is the average of the first 5 prime numbers?", o: ["4.6", "5.6", "6.6", "7.6"], a: 1 },
+                { q: "In a class of 40, 25% are girls. How many boys are there?", o: ["10", "20", "25", "30"], a: 3 },
+                { q: "Simplify: [ (18 ÷ 3) + 4 ] x 2.", o: ["20", "24", "16", "18"], a: 0 },
+                { q: "A train leaves at 22:45 and travels for 3h 20m. Arrival time?", o: ["01:05", "02:05", "01:25", "02:25"], a: 1 },
+                { q: "The ratio of two numbers is 3:5. Their sum is 64. Find the smaller number.", o: ["12", "18", "24", "30"], a: 2 },
+                { q: "If 'A + B' means A is brother of B, 'A - B' means A is sister of B. What is X + Y - Z?", o: ["X is uncle of Z", "X is brother of Z", "X is sister of Z", "None"], a: 1 },
+                { q: "What is the area of a right-angled triangle with base 6cm and height 8cm?", o: ["24 sq cm", "48 sq cm", "14 sq cm", "20 sq cm"], a: 0 },
+                { q: "Find the number of triangles in a square with both diagonals drawn.", o: ["4", "6", "8", "10"], a: 2 },
+                { q: "What is the value of 3³ - 2³?", o: ["1", "5", "19", "25"], a: 2 },
+                { q: "The product of two fractions is 15. If one is 5/3, what is the other?", o: ["9", "15", "5", "3"], a: 0 },
+                { q: "A shop gives a 10% discount on ₹1200. What is the selling price?", o: ["₹1000", "₹1080", "₹1100", "₹1180"], a: 1 },
+                { q: "A cube has a volume of 64 cubic meters. What is its edge length?", o: ["4m", "8m", "16m", "2m"], a: 0 },
+                { q: "Identify the next number: 2, 6, 12, 20, 30, __", o: ["36", "40", "42", "48"], a: 2 },
+                { q: "What is the supplementary angle of 72.5°?", o: ["17.5°", "107.5°", "117.5°", "287.5°"], a: 1 }
+            ]
+        },
+        "Class 6": {
+            1: [
+                { q: "What is the opposite of -15?", o: ["0", "15", "-30", "1"], a: 1 },
+                { q: "Find the value of: -5 + 8.", o: ["-13", "-3", "3", "13"], a: 2 },
+                { q: "Which angle is exactly 90 degrees?", o: ["Acute", "Obtuse", "Right", "Reflex"], a: 2 },
+                { q: "What is the predecessor of -10?", o: ["-9", "-11", "9", "11"], a: 1 },
+                { q: "Simplify: 12/16 to its lowest terms.", o: ["6/8", "3/4", "1/2", "3/8"], a: 1 },
+                { q: "If A is North of B, then B is in which direction of A?", o: ["North", "South", "East", "West"], a: 1 },
+                { q: "What is the area of a square with a 9m side?", o: ["36 sq m", "81 sq m", "18 sq m", "45 sq m"], a: 1 },
+                { q: "Which of these is a composite number?", o: ["17", "19", "21", "23"], a: 2 },
+                { q: "Solve: -2 - (-5) = ?", o: ["-7", "-3", "3", "7"], a: 2 },
+                { q: "What is the absolute value of -42?", o: ["0", "-42", "42", "1"], a: 2 },
+                { q: "Lines that never intersect are called?", o: ["Perpendicular", "Parallel", "Intersecting", "Curved"], a: 1 },
+                { q: "What comes next: 2, 4, 8, 16, __?", o: ["24", "32", "64", "20"], a: 1 },
+                { q: "A polygon with 8 sides is an?", o: ["Hexagon", "Heptagon", "Octagon", "Nonagon"], a: 2 },
+                { q: "Express 50% as a fraction.", o: ["1/4", "1/2", "3/4", "1"], a: 1 },
+                { q: "Which direction is 90° clockwise from East?", o: ["North", "South", "West", "North-East"], a: 1 }
+            ],
+            2: [
+                { q: "What is the HCF of 18 and 24?", o: ["2", "4", "6", "12"], a: 2 },
+                { q: "Solve: 2/3 + 1/4 = ?", o: ["3/7", "8/12", "11/12", "10/12"], a: 2 },
+                { q: "Find the perimeter of a rectangle with length 15cm and breadth 10cm.", o: ["25 cm", "50 cm", "150 cm", "100 cm"], a: 1 },
+                { q: "If an angle is 40°, what is its complement?", o: ["50°", "140°", "320°", "40°"], a: 0 },
+                { q: "Solve: -15 + (-20) = ?", o: ["-5", "5", "-35", "35"], a: 2 },
+                { q: "What is the LCM of 4, 6, and 8?", o: ["12", "24", "48", "32"], a: 1 },
+                { q: "Which number is divisible by 9?", o: ["123", "456", "789", "819"], a: 3 },
+                { q: "Find the missing number in the proportion: 2:3 :: 8:?", o: ["10", "12", "14", "16"], a: 1 },
+                { q: "What is the area of a rectangle with length 2.5m and width 4m?", o: ["6.5 sq m", "10 sq m", "8.5 sq m", "13 sq m"], a: 1 },
+                { q: "Find the odd one out: 9, 16, 25, 35, 49.", o: ["16", "25", "35", "49"], a: 2 },
+                { q: "How many degrees in a reflex angle?", o: ["< 90°", "= 90°", "> 180° & < 360°", "= 180°"], a: 2 },
+                { q: "If x - 7 = -2, what is x?", o: ["5", "9", "-5", "-9"], a: 0 },
+                { q: "Multiply: (-4) x (-6) = ?", o: ["-24", "24", "-10", "10"], a: 1 },
+                { q: "Convert 0.75 to a fraction.", o: ["1/4", "1/2", "3/4", "3/5"], a: 2 },
+                { q: "Which number is both a perfect square and a perfect cube?", o: ["16", "27", "64", "81"], a: 2 }
+            ],
+            3: [
+                { q: "The ratio of boys to girls is 5:3. If there are 24 girls, how many boys?", o: ["30", "35", "40", "45"], a: 2 },
+                { q: "A circle has a radius of 7cm. What is its diameter?", o: ["14cm", "21cm", "3.5cm", "49cm"], a: 0 },
+                { q: "Simplify: 3x + 4y - x + 2y", o: ["2x + 6y", "4x + 6y", "2x + 2y", "4x + 2y"], a: 0 },
+                { q: "What is the mean of the first 5 natural numbers?", o: ["2", "3", "4", "5"], a: 1 },
+                { q: "If 15% of a number is 45, what is the number?", o: ["200", "300", "400", "500"], a: 1 },
+                { q: "Find the supplement of an angle measuring 110°.", o: ["70°", "80°", "250°", "110°"], a: 0 },
+                { q: "Which construction tool is used to measure an angle?", o: ["Compass", "Divider", "Protractor", "Set Square"], a: 2 },
+                { q: "Solve: (2/5) ÷ (3/10) = ?", o: ["3/25", "4/3", "3/4", "6/50"], a: 1 },
+                { q: "Evaluate: -8 + 12 - (-4) - 6.", o: ["-2", "2", "6", "10"], a: 1 },
+                { q: "Find the median of: 4, 1, 7, 3, 9.", o: ["3", "4", "7", "1"], a: 1 },
+                { q: "A regular hexagon has a side of 5cm. Perimeter?", o: ["25cm", "30cm", "35cm", "40cm"], a: 1 },
+                { q: "If A means +, B means -, C means x. What is 5 C 4 A 2 B 1?", o: ["21", "20", "22", "19"], a: 0 },
+                { q: "What is 2.5% of 1000?", o: ["2.5", "25", "250", "0.25"], a: 1 },
+                { q: "A triangle with all sides equal is called?", o: ["Isosceles", "Scalene", "Equilateral", "Right"], a: 2 },
+                { q: "What is the next prime number after 31?", o: ["33", "35", "37", "39"], a: 2 }
+            ],
+            4: [
+                { q: "Solve for x: 4(x - 2) = 20", o: ["3", "5", "7", "9"], a: 2 },
+                { q: "If x = -2 and y = 3, what is 2x² - y?", o: ["5", "11", "7", "1"], a: 0 },
+                { q: "The sum of 3 consecutive integers is 45. Find the largest integer.", o: ["14", "15", "16", "17"], a: 2 },
+                { q: "Find the area of a circle with radius 7cm (Use π = 22/7).", o: ["154 sq cm", "44 sq cm", "144 sq cm", "308 sq cm"], a: 0 },
+                { q: "A shopkeeper sells an item for ₹500 at a 25% profit. Cost price?", o: ["₹375", "₹400", "₹425", "₹475"], a: 1 },
+                { q: "In a pie chart, what angle represents 25% of the data?", o: ["45°", "90°", "180°", "360°"], a: 1 },
+                { q: "Simplify: 5³ - (-2)³.", o: ["117", "121", "129", "133"], a: 2 },
+                { q: "A map scale is 1cm = 50km. What distance does 3.5cm represent?", o: ["150 km", "175 km", "200 km", "225 km"], a: 1 },
+                { q: "If today is Friday, what day is 60 days from now?", o: ["Monday", "Tuesday", "Wednesday", "Thursday"], a: 1 },
+                { q: "Find the lowest common multiple of 12, 15, and 20.", o: ["60", "120", "180", "240"], a: 0 },
+                { q: "How many lines can pass through two distinct points?", o: ["1", "2", "3", "Infinite"], a: 0 },
+                { q: "Which fraction is the largest: 5/6, 7/8, 2/3, 3/4?", o: ["5/6", "7/8", "2/3", "3/4"], a: 1 },
+                { q: "Calculate the probability of drawing a red card from a standard deck.", o: ["1/4", "1/3", "1/2", "1"], a: 2 },
+                { q: "Solve: -10 x (5 - 8) + 2.", o: ["-28", "28", "32", "-32"], a: 2 },
+                { q: "A cube has surface area 54 sq cm. What is its volume?", o: ["9 cu cm", "27 cu cm", "36 cu cm", "81 cu cm"], a: 1 }
+            ]
+        }
+    };
+
+    // --- Game State & Variables ---
+    let selectedClass = "";
+    let selectedGameMode = "quest"; // 'quest', 'blitz', 'zen'
+    let currentPhase = 1;
+    let phaseScore = 0;
+    let displayedScore = 0;
+    let totalScore = 0;
+    let currentQuestionPool = [];
+    let currentQuestionData = null;
+    let isProcessing = false;
+
+    const POINTS_PER_CORRECT = 2;
+    const POINTS_TO_ADVANCE = 20;
+    const TIME_PER_QUESTION_NORMAL = 120;
+    const TIME_PER_QUESTION_HARD = 60;
+    let timerInterval;
+    let timeLeft = TIME_PER_QUESTION_NORMAL;
+    let isPaused = false;
+    let isMusicPlaying = false;
+    let musicInterval = null;
+    let noteIndex = 0;
+    let isHardMode = false;
+    let currentStreak = 0;
+    let bestStreakThisGame = 0;
+    let questionsAnsweredThisGame = 0;
+    let questionsCorrectThisGame = 0;
+    let questionStartTime = 0;
+    const STREAK_THRESHOLD = 4;
+    let lives = 3;
+    const MAX_LIVES = 3;
+
+    // Power-ups
+    let fiftyFiftyAvailable = true;
+    let timeFreezeAvailable = true;
+    let smartHintAvailable = true;
+    let skipQuestionAvailable = true;
+    let isTimerFrozen = false;
+    let freezeTimeout = null;
+
+    let isDoublePointsQuestion = false;
+    let hasUsedRevive = false;
+    let isReviveMode = false;
+
+    let currentPlayerName = "";
+    let currentPlayerAvatar = "🥷";
+
+    // Persistent Stats & Badges
+    let playerCoins = parseInt(localStorage.getItem('olympiad_coins') || '0', 10);
+    let bestHighScore = parseInt(localStorage.getItem('olympiad_highscore') || '0', 10);
+    let unlockedBadges = JSON.parse(localStorage.getItem('olympiad_badges') || '[]');
+
+    const BADGE_DEFINITIONS = [
+        { id: 'first_spark', icon: '🌟', title: 'First Spark', desc: 'Answer your 1st question right!' },
+        { id: 'streak_fire', icon: '🔥', title: 'Streak Master', desc: 'Hit a 4x answer streak!' },
+        { id: 'speed_star', icon: '⚡', title: 'Speed Demon', desc: 'Answer correctly in under 5s!' },
+        { id: 'bubble_popper', icon: '🎯', title: 'Orb Blaster', desc: 'Blast 5 interactive Power Orbs!' },
+        { id: 'tier_conqueror', icon: '🏰', title: 'Tier Conqueror', desc: 'Complete Tier 1 in Quest Mode!' },
+        { id: 'olympiad_champ', icon: '🏆', title: 'Olympiad Genius', desc: 'Conquer all 4 Tiers of any Class!' }
+    ];
+    let bubblesPoppedCount = 0;
+
+    const bgmNotes = [
+        392.00, 329.63, 261.63, 329.63,
+        392.00, 329.63, 261.63, 329.63,
+        440.00, 349.23, 261.63, 349.23,
+        440.00, 349.23, 261.63, 349.23,
+        523.25, 392.00, 329.63, 392.00,
+        523.25, 392.00, 329.63, 392.00,
+        587.33, 440.00, 349.23, 440.00,
+        523.25, 392.00, 261.63, 0
+    ];
+
+    const bonusQuestions = [
+        { q: "What is 12 x 12?", o: ["144", "124", "134", "154"], a: 0 },
+        { q: "What is the square root of 64?", o: ["6", "7", "8", "9"], a: 2 },
+        { q: "If A=1, B=2, what is A+B?", o: ["3", "4", "2", "1"], a: 0 },
+        { q: "What is half of 100?", o: ["50", "25", "75", "100"], a: 0 }
+    ];
+
+    const screens = document.querySelectorAll('.screen');
+    const loginScreen = document.getElementById('login-screen');
+    const menuScreen = document.getElementById('menu-screen');
+    const gameScreen = document.getElementById('game-screen');
+    const phaseScreen = document.getElementById('phase-screen');
+    const victoryScreen = document.getElementById('victory-screen');
+    const gameOverScreen = document.getElementById('game-over-screen');
+    
+    const hudSubject = document.getElementById('hud-subject');
+    const hudPhase = document.getElementById('hud-phase');
+    const hudLives = document.getElementById('hud-lives');
+    const hudStreak = document.getElementById('hud-streak');
+    const hudTimer = document.getElementById('hud-timer');
+    const hudScore = document.getElementById('hud-score');
+    const questionBox = document.getElementById('question-box');
+    const optionsContainer = document.getElementById('options-container');
+    const avatar = document.getElementById('avatar');
+    const companionSpeech = document.getElementById('companion-speech');
+    
+    const feedbackOverlay = document.getElementById('feedback-overlay');
+    const feedbackMsg = document.getElementById('feedback-msg');
+    const feedbackSub = document.getElementById('feedback-sub');
+    const pauseOverlay = document.getElementById('pause-overlay');
+
+    // Initialize Top Badge & Coin counters
+    function syncPersistentUI() {
+        document.getElementById('top-badge-count').innerText = unlockedBadges.length;
+        const coinEl = document.getElementById('coin-counter');
+        if (coinEl) coinEl.innerText = playerCoins;
+    }
+    syncPersistentUI();
+
+    function unlockBadge(badgeId) {
+        if (unlockedBadges.includes(badgeId)) return;
+        const badge = BADGE_DEFINITIONS.find(b => b.id === badgeId);
+        if (!badge) return;
+        unlockedBadges.push(badgeId);
+        localStorage.setItem('olympiad_badges', JSON.stringify(unlockedBadges));
+        syncPersistentUI();
+
+        const toast = document.getElementById('achievement-toast');
+        document.getElementById('toast-icon').innerText = badge.icon;
+        document.getElementById('toast-title').innerText = `${badge.title} — ${badge.desc}`;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 3500);
+    }
+
+    function addCoins(amount) {
+        playerCoins += amount;
+        localStorage.setItem('olympiad_coins', playerCoins);
+        syncPersistentUI();
+    }
+
+    function openTrophyModal() {
+        try { playPopSound(); } catch(e){}
+        document.getElementById('modal-total-coins').innerText = playerCoins;
+        document.getElementById('modal-best-score').innerText = bestHighScore;
+        const container = document.getElementById('badges-grid-container');
+        container.innerHTML = '';
+        BADGE_DEFINITIONS.forEach(b => {
+            const isUnlocked = unlockedBadges.includes(b.id);
+            const div = document.createElement('div');
+            div.className = `badge-item ${isUnlocked ? 'unlocked' : ''}`;
+            div.innerHTML = `
+                <div style="font-size: 2.2rem;">${b.icon}</div>
+                <div style="font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 0.9rem; color: #1E293B;">${b.title}</div>
+                <div style="font-size: 0.72rem; font-weight: 700; color: #64748B;">${b.desc}</div>
+            `;
+            container.appendChild(div);
+        });
+        document.getElementById('trophy-modal').style.display = 'flex';
+    }
+
+    function closeTrophyModal() {
+        try { playPopSound(); } catch(e){}
+        document.getElementById('trophy-modal').style.display = 'none';
+    }
+
+    function selectGameMode(mode, cardEl) {
+        try { playPopSound(); } catch(e){}
+        selectedGameMode = mode;
+        document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('active'));
+        if (cardEl) cardEl.classList.add('active');
+    }
+
+    function showScreen(screenElement) {
+        screens.forEach(s => s.classList.remove('active'));
+        screenElement.classList.add('active');
+    }
+
+    function shuffleArray(array) {
+        let currentIndex = array.length, randomIndex;
+        while (currentIndex !== 0) {
+            randomIndex = Math.floor(Math.random() * currentIndex);
+            currentIndex--;
+            [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+        }
+        return array;
+    }
+
+    function detectQuestionTopic(qText) {
+        const lower = qText.toLowerCase();
+        if (lower.includes('angle') || lower.includes('triangle') || lower.includes('square') || lower.includes('perimeter') || lower.includes('area') || lower.includes('circle') || lower.includes('symmetry') || lower.includes('polygon') || lower.includes('cube')) {
+            return '📐 Geometry & Shapes';
+        }
+        if (lower.includes('fraction') || lower.includes('decimal') || lower.includes('%') || lower.includes('/')) {
+            return '🍕 Fractions & Decimals';
+        }
+        if (lower.includes('code') || lower.includes('pattern') || lower.includes('series') || lower.includes('odd one') || lower.includes('mirror') || lower.includes('direction') || lower.includes('North')) {
+            return '🧩 Logical Reasoning';
+        }
+        if (lower.includes('clock') || lower.includes('hour') || lower.includes('day') || lower.includes('₹') || lower.includes('kg') || lower.includes('liter')) {
+            return '⏱️ Everyday Math';
+        }
+        return '🔢 Number Operations';
+    }
+
+    function generateSmartHint(qData) {
+        const q = qData.q.toLowerCase();
+        const ans = qData.o[qData.a];
+        if (q.includes('perimeter of a square')) return "💡 Formula Tip: Perimeter of a Square = 4 × Side!";
+        if (q.includes('area of a rectangle')) return "💡 Formula Tip: Area of a Rectangle = Length × Width!";
+        if (q.includes('area of a square')) return "💡 Formula Tip: Area of a Square = Side × Side!";
+        if (q.includes('prime')) return "💡 Clue: A prime number has only 2 factors: 1 and itself (2 is the smallest prime!).";
+        if (q.includes('complement')) return "💡 Clue: Complementary angles add up to exactly 90°!";
+        if (q.includes('supplement')) return "💡 Clue: Supplementary angles add up to exactly 180°!";
+        if (q.includes('leap year')) return "💡 Clue: February gets 1 extra day in a leap year (365 + 1)!";
+        return `💡 Clue: The correct answer starts with "${String(ans).charAt(0)}" and has ${String(ans).length} character(s)!`;
+    }
+
+    function updateRankBadge() {
+        const rankEl = document.getElementById('display-rank');
+        if (!rankEl) return;
+        if (totalScore >= 60) rankEl.innerText = "👑 Olympiad Legend";
+        else if (totalScore >= 40) rankEl.innerText = "🧙‍♂️ Math Wizard";
+        else if (totalScore >= 20) rankEl.innerText = "🥷 Number Ninja";
+        else rankEl.innerText = "🧭 Math Explorer";
+    }
+
+    function startGame() {
+        currentPhase = 1;
+        phaseScore = 0;
+        displayedScore = 0;
+        totalScore = 0;
+        bestStreakThisGame = 0;
+        questionsAnsweredThisGame = 0;
+        questionsCorrectThisGame = 0;
+        isHardMode = document.getElementById('hard-mode-toggle').checked;
+        currentStreak = 0;
+        lives = selectedGameMode === 'zen' ? 99 : MAX_LIVES;
+        fiftyFiftyAvailable = true;
+        timeFreezeAvailable = true;
+        smartHintAvailable = true;
+        skipQuestionAvailable = true;
+        hasUsedRevive = false;
+        isReviveMode = false;
+
+        document.getElementById('fifty-fifty-btn').disabled = false;
+        document.getElementById('freeze-btn').disabled = (selectedGameMode === 'zen');
+        document.getElementById('hint-btn').disabled = false;
+        document.getElementById('skip-btn').disabled = false;
+
+        updateLivesHUD();
+        updateStreakHUD();
+        updateRankBadge();
+        preparePhase();
+        showScreen(gameScreen);
+        loadNextQuestion();
+    }
+
+    function resetToMenu() {
+        try { playPopSound(); } catch(e){}
+        stopTimer();
+        setTimeout(() => {
+            document.querySelectorAll('.confetti-piece').forEach(c => c.remove());
+            showScreen(menuScreen);
+        }, 150);
+    }
+
+    document.querySelectorAll('.avatar-option').forEach(opt => {
+        opt.addEventListener('click', (e) => {
+            try { playPopSound(); } catch(e){}
+            document.querySelectorAll('.avatar-option').forEach(o => o.classList.remove('selected'));
+            e.currentTarget.classList.add('selected');
+            currentPlayerAvatar = e.currentTarget.innerText;
+            const preview = document.getElementById('login-mascot-preview');
+            if (preview) preview.innerText = currentPlayerAvatar;
+            createSparkles(e.currentTarget);
+        });
+    });
+
+    document.getElementById('next-phase-btn').addEventListener('click', () => {
+        try { playPopSound(); } catch(e){}
+        currentPhase++;
+        phaseScore = 0;
+        preparePhase();
+        showScreen(gameScreen);
+        loadNextQuestion();
+    });
+
+    document.querySelectorAll('.class-btn, .subject-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            try { playPopSound(); } catch(e){}
+            const targetBtn = e.currentTarget;
+            selectedClass = targetBtn.getAttribute('data-class');
+            if (selectedClass) {
+                startGame();
+            }
+        });
+    });
+
+    const GAMER_TAGS = [
+        "CyberNinja99", "QuantumFox", "PixelWizard", "VectorKnight",
+        "NovaBlaster", "ApexStriker", "MathVortex", "AstroCoder",
+        "ShadowPrime", "HyperCube12"
+    ];
+
+    function fillRandomGamerTag() {
+        try { playPopSound(); } catch(e){}
+        const tag = GAMER_TAGS[Math.floor(Math.random() * GAMER_TAGS.length)];
+        const nameEl = document.getElementById('playerName');
+        const emailEl = document.getElementById('playerEmail');
+        if (nameEl) nameEl.value = tag;
+        if (emailEl) emailEl.value = `${tag.toLowerCase()}@olympiad.quest`;
+        if (nameEl) createSparkles(nameEl);
+    }
+
+    // Make floating badges inside Login & Menu cards clickable to pop!
+    document.querySelectorAll('.floating-bg span').forEach(span => {
+        span.addEventListener('click', (e) => {
+            e.stopPropagation();
+            try { playPopSound(); } catch(e){}
+            bubblesPoppedCount++;
+            const orbCounter = document.getElementById('orb-pop-counter');
+            if (orbCounter) orbCounter.innerText = bubblesPoppedCount;
+            if (bubblesPoppedCount >= 5) unlockBadge('bubble_popper');
+            addCoins(3);
+            createSparkles(span);
+            showFloatingPoints(span, 3);
+            span.style.transform = 'scale(0)';
+            span.style.opacity = '0';
+            setTimeout(() => {
+                span.style.transform = '';
+                span.style.opacity = '';
+            }, 1200);
+        });
+    });
+
+    document.getElementById('login-btn').addEventListener('click', () => {
+        const nameInput = document.getElementById('playerName').value.trim();
+        let emailInput = document.getElementById('playerEmail').value.trim();
+
+        if (!nameInput || !emailInput) {
+            document.getElementById('alert-msg').innerText = "Please enter your Gamer Tag & Email (or click '🎲 Random Gamer Tag') to enter the Arena!";
+            document.getElementById('alert-overlay').style.display = 'flex';
+            try { playPopSound(); } catch(e){}
+            return;
+        }
+
+        currentPlayerName = nameInput;
+        document.getElementById('display-avatar').innerText = currentPlayerAvatar;
+        document.getElementById('display-name').innerText = currentPlayerName;
+        document.getElementById('menu-mascot').innerText = currentPlayerAvatar;
+
+        try {
+            initAudio(); 
+            playPopSound();
+            if (!isMusicPlaying) toggleMusic();
+        } catch(e) {
+            console.warn("Audio skipped safely.");
+        }
+
+        showScreen(menuScreen);
+    });
+
+    function preparePhase() {
+        const modeLabel = selectedGameMode === 'blitz' ? '⚡ Blitz' : (selectedGameMode === 'zen' ? '🧘 Zen' : '🏆 Quest');
+        hudSubject.innerText = `${selectedClass} (${modeLabel})`;
+        hudPhase.innerText = `⭐ Tier: ${currentPhase} / 4`;
+        document.getElementById('progress-tier-label').innerText = `Tier ${currentPhase} Mastery`;
+        updateScoreHUD(true);
+        currentQuestionPool = shuffleArray(JSON.parse(JSON.stringify(questionBank[selectedClass][currentPhase])));
+    }
+
+    function updateScoreHUD(instant = false) {
+        let counter = document.getElementById('score-counter');
+        if (!counter) {
+            hudScore.innerHTML = `Score: <span id="score-counter" style="font-size: 1.35rem;">${phaseScore}</span> / ${POINTS_TO_ADVANCE}`;
+            counter = document.getElementById('score-counter');
+        }
+        if (instant) {
+            displayedScore = phaseScore;
+            counter.innerText = phaseScore;
+        } else {
+            animateScoreCounter(displayedScore, phaseScore, counter);
+            displayedScore = phaseScore;
+        }
+        const progressPct = Math.min(Math.round((phaseScore / POINTS_TO_ADVANCE) * 100), 100);
+        document.getElementById('phase-progress-bar').style.width = progressPct + '%';
+        const pctLabel = document.getElementById('progress-pct-label');
+        if (pctLabel) pctLabel.innerText = `${progressPct}% (${phaseScore}/${POINTS_TO_ADVANCE} pts)`;
+    }
+
+    function animateScoreCounter(start, end, element) {
+        const duration = 600; 
+        const frameRate = 30;
+        const totalFrames = Math.round(duration / frameRate);
+        let currentFrame = 0;
+        const step = (end - start) / totalFrames;
+        const interval = setInterval(() => {
+            currentFrame++;
+            if (element) element.innerText = Math.round(start + (step * currentFrame));
+            if (currentFrame >= totalFrames) {
+                clearInterval(interval);
+                if (element) element.innerText = end; 
+            }
+        }, frameRate);
+    }
+
+    function updateStreakHUD() {
+        if (currentStreak >= STREAK_THRESHOLD) {
+            hudStreak.innerText = `🔥 ${currentStreak} Answer Streak! (2x Streak Multiplier Active!)`;
+            hudStreak.style.display = 'block';
+            hudStreak.classList.add('streak-active');
+        } else if (currentStreak > 1) {
+            hudStreak.innerText = `🔥 ${currentStreak} Streak! (${STREAK_THRESHOLD - currentStreak} more for 2x Bonus!)`;
+            hudStreak.style.display = 'block';
+            hudStreak.classList.remove('streak-active');
+        } else {
+            hudStreak.style.display = 'none';
+            hudStreak.classList.remove('streak-active');
+        }
+    }
+
+    function updateLivesHUD() {
+        if (selectedGameMode === 'zen') {
+            hudLives.innerText = '♾️ Zen Mode';
+            return;
+        }
+        const current = Math.max(0, Math.min(MAX_LIVES, lives));
+        hudLives.innerText = '❤️'.repeat(current) + '🖤'.repeat(MAX_LIVES - current);
+    }
+
+    function startTimer() {
+        clearInterval(timerInterval);
+        isTimerFrozen = false;
+        hudTimer.classList.remove('timer-frozen');
+
+        if (selectedGameMode === 'zen') {
+            hudTimer.innerText = '🧘 No Limit';
+            const timerBar = document.getElementById('timer-bar');
+            timerBar.style.width = '100%';
+            timerBar.style.background = 'var(--secondary)';
+            return;
+        }
+
+        timeLeft = (isHardMode || selectedGameMode === 'blitz') ? TIME_PER_QUESTION_HARD : TIME_PER_QUESTION_NORMAL;
+        
+        const timerBar = document.getElementById('timer-bar');
+        timerBar.style.transition = 'none';
+        timerBar.style.width = '100%';
+        timerBar.style.background = 'var(--success)';
+        void timerBar.offsetWidth; 
+        timerBar.style.transition = 'width 1s linear, background-color 0.5s ease';
+        
+        updateTimerDisplay();
+        resumeTimer();
+    }
+
+    function resumeTimer() {
+        if (selectedGameMode === 'zen') return;
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            if (isPaused || isTimerFrozen) return;
+            timeLeft--;
+            updateTimerDisplay();
+            
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                handleTimeOut();
+            }
+        }, 1000);
+    }
+
+    function updateTimerDisplay() {
+        if (selectedGameMode === 'zen') return;
+        hudTimer.innerText = isTimerFrozen ? `❄️ ${timeLeft}s` : `⏱️ ${timeLeft}s`;
+        const maxTime = (isHardMode || selectedGameMode === 'blitz') ? TIME_PER_QUESTION_HARD : TIME_PER_QUESTION_NORMAL;
+        const pct = (timeLeft / maxTime) * 100;
+        const timerBar = document.getElementById('timer-bar');
+        timerBar.style.width = pct + '%';
+        if (isTimerFrozen) {
+            timerBar.style.background = '#38BDF8';
+        } else if (timeLeft <= 10) {
+            hudTimer.classList.add('timer-warning');
+            timerBar.style.background = 'var(--danger)';
+        } else {
+            hudTimer.classList.remove('timer-warning');
+            timerBar.style.background = 'var(--success)';
+        }
+    }
+
+    function stopTimer() {
+        clearInterval(timerInterval);
+        clearTimeout(freezeTimeout);
+        isTimerFrozen = false;
+    }
+
+    function pauseGame() {
+        if (isProcessing) return;
+        try { playPopSound(); } catch(e){}
+        isPaused = true;
+        clearInterval(timerInterval);
+        pauseOverlay.style.display = 'flex';
+    }
+
+    function resumeGame() {
+        try { playPopSound(); } catch(e){}
+        isPaused = false;
+        pauseOverlay.style.display = 'none';
+        resumeTimer();
+    }
+
+    function finishGame() {
+        try { playPopSound(); } catch(e){}
+        stopTimer();
+        isPaused = false;
+        pauseOverlay.style.display = 'none';
+        document.getElementById('scratchpad-modal').style.display = 'none';
+        showScreen(menuScreen);
+    }
+
+    function setAvatar(state) {
+        avatar.className = 'avatar'; 
+        void avatar.offsetWidth; 
+        
+        if (state === 'default') {
+            avatar.innerText = currentPlayerAvatar || '🙂';
+            if (companionSpeech) companionSpeech.innerText = "Think carefully! 💡";
+        } else if (state === 'correct') {
+            avatar.innerText = '🥳';
+            avatar.classList.add('avatar-cheer');
+            if (companionSpeech) companionSpeech.innerText = "Brilliant math! 🌟";
+        } else if (state === 'wrong') {
+            avatar.innerText = '😢';
+            avatar.classList.add('avatar-sad');
+            if (companionSpeech) companionSpeech.innerText = "Keep going! 💪";
+        }
+    }
+
+    function restoreNormalGameUI() {
+        const modeLabel = selectedGameMode === 'blitz' ? '⚡ Blitz' : (selectedGameMode === 'zen' ? '🧘 Zen' : '🏆 Quest');
+        hudSubject.innerText = `${selectedClass} (${modeLabel})`;
+        document.getElementById('hud-phase').style.display = 'flex';
+        document.getElementById('hud-score').style.display = 'flex';
+        document.getElementById('hud-lives').style.display = 'flex';
+        document.querySelector('.phase-progress-wrapper').style.display = 'block';
+        document.querySelector('.game-controls').style.display = 'flex';
+        updateStreakHUD();
+        questionBox.classList.remove('double-points-box');
+    }
+
+    function toggleMusic() {
+        try {
+            if (!audioCtx) initAudio();
+            playPopSound();
+        } catch(e) {}
+
+        isMusicPlaying = !isMusicPlaying;
+        
+        const menuBtn = document.getElementById('menu-music-toggle');
+        const gameBtn = document.getElementById('game-music-toggle');
+        
+        if (isMusicPlaying) {
+            if(menuBtn) { menuBtn.innerText = '🔊'; menuBtn.classList.add('playing'); }
+            if(gameBtn) { 
+                gameBtn.innerText = '🔊 Music On'; 
+                gameBtn.style.background = '#DCFCE7'; 
+                gameBtn.style.color = '#166534'; 
+                gameBtn.style.borderColor = '#22C55E';
+                gameBtn.style.boxShadow = '0 4px 0 #16A34A'; 
+            }
+            noteIndex = 0;
+            playBGMNote();
+            musicInterval = setInterval(playBGMNote, 250); 
+        } else {
+            if(menuBtn) { menuBtn.innerText = '🔈'; menuBtn.classList.remove('playing'); }
+            if(gameBtn) { 
+                gameBtn.innerText = '🔈 Music Off'; 
+                gameBtn.style.background = '#F1F5F9'; 
+                gameBtn.style.color = 'var(--text-dark)'; 
+                gameBtn.style.borderColor = '#CBD5E1';
+                gameBtn.style.boxShadow = '0 4px 0 #CBD5E1'; 
+            }
+            clearInterval(musicInterval);
+        }
+    }
+
+    function playBGMNote() {
+        if (!audioEnabled || !audioCtx || audioCtx.state !== 'running') return;
+        try {
+            const freq = bgmNotes[noteIndex];
+            noteIndex = (noteIndex + 1) % bgmNotes.length;
+            if (freq === 0) return; 
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.type = 'triangle'; 
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.018, audioCtx.currentTime); 
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.2);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.2);
+        } catch(e) {}
+    }
+
+    // --- Text-To-Speech Question Reader ---
+    function speakCurrentQuestion() {
+        if (!currentQuestionData || !('speechSynthesis' in window)) return;
+        try {
+            window.speechSynthesis.cancel();
+            const text = `${currentQuestionData.q}. Option A: ${currentQuestionData.o[0]}. Option B: ${currentQuestionData.o[1]}. Option C: ${currentQuestionData.o[2]}. Option D: ${currentQuestionData.o[3]}.`;
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 0.95;
+            utterance.pitch = 1.1;
+            window.speechSynthesis.speak(utterance);
+        } catch (e) {}
+    }
+
+    function loadNextQuestion() {
+        isProcessing = false;
+        questionStartTime = Date.now();
+        document.getElementById('hint-banner').style.display = 'none';
+        
+        if (currentQuestionPool.length === 0) {
+            currentQuestionPool = shuffleArray(JSON.parse(JSON.stringify(questionBank[selectedClass][currentPhase])));
+        }
+
+        setAvatar('default');
+        currentQuestionData = currentQuestionPool.pop();
+        
+        // Update Topic & Difficulty Badges
+        const topicBadge = document.getElementById('question-topic-badge');
+        if (topicBadge) topicBadge.innerText = detectQuestionTopic(currentQuestionData.q);
+
+        isDoublePointsQuestion = Math.random() < 0.22;
+        const diffNames = { 1: 'Easy', 2: 'Medium', 3: 'Hard', 4: 'Olympiad Expert' };
+        const diffBadge = document.getElementById('question-diff-badge');
+        if (diffBadge) {
+            diffBadge.innerText = `Tier ${currentPhase} (${diffNames[currentPhase] || 'Quest'}) • +${isDoublePointsQuestion ? 4 : 2} Pts`;
+        }
+        
+        if (isDoublePointsQuestion) {
+            questionBox.classList.add('double-points-box');
+            questionBox.innerHTML = `<div style="color: var(--accent1); font-size: 0.95rem; font-weight: 900; margin-bottom: 6px; letter-spacing: 1.5px; text-transform: uppercase; animation: pulse 0.6s infinite alternate;">⭐ Double Points Question! (+4 Pts) ⭐</div><div>${currentQuestionData.q}</div>`;
+        } else {
+            questionBox.classList.remove('double-points-box');
+            questionBox.innerText = currentQuestionData.q;
+        }
+        
+        optionsContainer.innerHTML = '';
+        const letters = ['A', 'B', 'C', 'D'];
+
+        currentQuestionData.o.forEach((optText, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn pop-in';
+            btn.style.animationDelay = `${index * 0.08}s`;
+            btn.setAttribute('data-index', index);
+            btn.innerHTML = `
+                <div class="option-left">
+                    <span class="option-badge">${letters[index]}</span>
+                    <span class="option-text">${optText}</span>
+                </div>
+                <span class="option-key-hint">[${index + 1}]</span>
+            `;
+            btn.addEventListener('click', () => handleAnswer(btn, index === currentQuestionData.a));
+            optionsContainer.appendChild(btn);
+            setTimeout(() => btn.classList.remove('pop-in'), (index * 80) + 400);
+        });
+
+        startTimer();
+    }
+
+    // --- Power-Up 1: 50/50 Lifeline ---
+    function useFiftyFifty() {
+        if (!fiftyFiftyAvailable || isProcessing || isPaused || isReviveMode) return;
+        
+        fiftyFiftyAvailable = false;
+        document.getElementById('fifty-fifty-btn').disabled = true;
+
+        const correctIdx = currentQuestionData.a;
+        let wrongIndices = [];
+        for (let i = 0; i < currentQuestionData.o.length; i++) {
+            if (i !== correctIdx) wrongIndices.push(i);
+        }
+        
+        wrongIndices = shuffleArray(wrongIndices);
+        const optionBtns = document.querySelectorAll('.option-btn');
+        const btn1 = optionBtns[wrongIndices[0]];
+        const btn2 = optionBtns[wrongIndices[1]];
+
+        createLightning(btn1);
+        createLightning(btn2);
+        try { playPopSound(); } catch(e){}
+
+        btn1.classList.add('explode-out');
+        btn2.classList.add('explode-out');
+        
+        setTimeout(() => {
+            btn1.style.visibility = 'hidden';
+            btn2.style.visibility = 'hidden';
+        }, 450);
+    }
+
+    // --- Power-Up 2: Time Freeze (15s) ---
+    function useTimeFreeze() {
+        if (!timeFreezeAvailable || isProcessing || isPaused || isReviveMode || selectedGameMode === 'zen') return;
+        timeFreezeAvailable = false;
+        document.getElementById('freeze-btn').disabled = true;
+        try { playPopSound(); } catch(e){}
+
+        isTimerFrozen = true;
+        hudTimer.classList.add('timer-frozen');
+        hudTimer.classList.remove('timer-warning');
+        if (companionSpeech) companionSpeech.innerText = "❄️ Timer Frozen for 15s!";
+        updateTimerDisplay();
+
+        clearTimeout(freezeTimeout);
+        freezeTimeout = setTimeout(() => {
+            isTimerFrozen = false;
+            hudTimer.classList.remove('timer-frozen');
+            updateTimerDisplay();
+        }, 15000);
+    }
+
+    // --- Power-Up 3: Smart Hint ---
+    function useSmartHint() {
+        if (!smartHintAvailable || isProcessing || isPaused || isReviveMode || !currentQuestionData) return;
+        smartHintAvailable = false;
+        document.getElementById('hint-btn').disabled = true;
+        try { playPopSound(); } catch(e){}
+
+        const hintBanner = document.getElementById('hint-banner');
+        const hintText = document.getElementById('hint-text');
+        hintText.innerText = generateSmartHint(currentQuestionData);
+        hintBanner.style.display = 'flex';
+    }
+
+    // --- Power-Up 4: Skip Question ---
+    function useSkipQuestion() {
+        if (!skipQuestionAvailable || isProcessing || isPaused || isReviveMode) return;
+        skipQuestionAvailable = false;
+        document.getElementById('skip-btn').disabled = true;
+        try { playPopSound(); } catch(e){}
+        stopTimer();
+        if (companionSpeech) companionSpeech.innerText = "⏭️ Question Skipped!";
+        loadNextQuestion();
+    }
+
+    function createLightning(element) {
+        const rect = element.getBoundingClientRect();
+        const lightning = document.createElement('div');
+        lightning.className = 'lightning';
+        lightning.style.left = (rect.left + rect.width / 2) + 'px';
+        lightning.style.top = '0px';
+        lightning.style.height = (rect.top + rect.height / 2) + 'px';
+        document.body.appendChild(lightning);
+        setTimeout(() => lightning.remove(), 400);
+    }
+
+    function triggerRevive() {
+        try { playPopSound(); } catch(e){}
+        hasUsedRevive = true;
+        isReviveMode = true;
+        
+        hudSubject.innerText = "🔥 BONUS REVIVE 🔥";
+        document.getElementById('hud-phase').style.display = 'none';
+        document.getElementById('hud-score').style.display = 'none';
+        document.getElementById('hud-lives').style.display = 'none';
+        document.querySelector('.phase-progress-wrapper').style.display = 'none';
+        document.querySelector('.game-controls').style.display = 'none';
+        document.getElementById('hud-streak').style.display = 'none';
+        
+        showScreen(gameScreen);
+        isProcessing = false;
+        setAvatar('default');
+        
+        const qData = bonusQuestions[Math.floor(Math.random() * bonusQuestions.length)];
+        currentQuestionData = qData;
+        
+        questionBox.classList.add('double-points-box');
+        questionBox.innerHTML = `<div style="color: var(--accent1); font-size: 1.05rem; font-weight: 900; margin-bottom: 8px; letter-spacing: 2px; text-transform: uppercase; animation: pulse 0.5s infinite alternate;">💖 One Chance to Revive! 💖</div><div>${qData.q}</div>`;
+        
+        optionsContainer.innerHTML = '';
+        const letters = ['A', 'B', 'C', 'D'];
+        qData.o.forEach((optText, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerHTML = `
+                <div class="option-left">
+                    <span class="option-badge">${letters[index]}</span>
+                    <span class="option-text">${optText}</span>
+                </div>
+                <span class="option-key-hint">[${index + 1}]</span>
+            `;
+            btn.addEventListener('click', () => handleReviveAnswer(btn, index === qData.a));
+            optionsContainer.appendChild(btn);
+        });
+
+        startTimer();
+    }
+
+    function handleReviveAnswer(btn, isCorrect) {
+        if (isProcessing) return;
+        isProcessing = true;
+        stopTimer();
+
+        if (isCorrect) {
+            btn.classList.add('correct');
+            setAvatar('correct');
+            try { playCorrectSound(); } catch(e){}
+            lives = 1;
+            updateLivesHUD();
+            showFeedback("Revived! 💖", "Back in the game with 1 Heart!", "var(--success)");
+            
+            setTimeout(() => {
+                feedbackOverlay.style.display = 'none';
+                restoreNormalGameUI();
+                isReviveMode = false;
+                loadNextQuestion();
+            }, 1200);
+        } else {
+            btn.classList.add('wrong');
+            setAvatar('wrong');
+            try { playWrongSound(); } catch(e){}
+            createBrokenHearts(btn);
+            showFeedback("Game Over! ❌", `Correct answer: ${currentQuestionData.o[currentQuestionData.a]}`, "var(--danger)");
+            
+            setTimeout(() => {
+                feedbackOverlay.style.display = 'none';
+                restoreNormalGameUI();
+                isReviveMode = false;
+                checkProgress();
+            }, 1300);
+        }
+    }
+
+    function handleAnswer(btn, isCorrect) {
+        if (isProcessing) return;
+        isProcessing = true;
+        stopTimer();
+        questionsAnsweredThisGame++;
+        const answerTimeSec = (Date.now() - questionStartTime) / 1000;
+
+        if (isCorrect) {
+            questionsCorrectThisGame++;
+            currentStreak++;
+            if (currentStreak > bestStreakThisGame) bestStreakThisGame = currentStreak;
+
+            btn.classList.add('correct');
+            setAvatar('correct');
+            try { playCorrectSound(); } catch(e){}
+            createSparkles(btn);
+
+            // Check Badge Unlocks
+            unlockBadge('first_spark');
+            if (currentStreak >= 4) unlockBadge('streak_fire');
+            if (answerTimeSec <= 5) unlockBadge('speed_star');
+            
+            let points = POINTS_PER_CORRECT;
+            if (isDoublePointsQuestion) points *= 2;
+            if (isHardMode) points += 1;
+            
+            let msg = `Awesome! +${points} 🌟`;
+            let subMsg = `Correct Answer: ${currentQuestionData.o[currentQuestionData.a]} • +5 Coins 🪙`;
+            
+            if (currentStreak >= STREAK_THRESHOLD) {
+                points *= 2; 
+                msg = `STREAK BONUS! +${points} 🔥`;
+                subMsg = `${currentStreak}x Streak Multiplier! +10 Coins 🪙`;
+                addCoins(10);
+            } else if (isDoublePointsQuestion) {
+                msg = `DOUBLE POINTS! +${points} ⭐`;
+                addCoins(8);
+            } else {
+                addCoins(5);
+            }
+            
+            phaseScore += points;
+            totalScore += points;
+            if (totalScore > bestHighScore) {
+                bestHighScore = totalScore;
+                localStorage.setItem('olympiad_highscore', bestHighScore);
+            }
+            updateScoreHUD();
+            updateStreakHUD();
+            updateRankBadge();
+            showFeedback(msg, subMsg, "var(--success)");
+            showFloatingPoints(btn, points);
+        } else {
+            currentStreak = 0;
+            updateStreakHUD();
+            if (selectedGameMode !== 'zen') {
+                lives--;
+            }
+            updateLivesHUD();
+            triggerScreenShake();
+            btn.classList.add('wrong');
+
+            // Also highlight the right option so the student learns!
+            const allOptionBtns = optionsContainer.querySelectorAll('.option-btn');
+            if (allOptionBtns[currentQuestionData.a]) {
+                allOptionBtns[currentQuestionData.a].classList.add('correct');
+            }
+
+            setAvatar('wrong');
+            try { playWrongSound(); } catch(e){}
+            createBrokenHearts(btn);
+            const rightAns = currentQuestionData.o[currentQuestionData.a];
+            showFeedback("Oops! Try Again! ❌", `💡 Learn: The correct answer is "${rightAns}"`, "var(--danger)");
+            currentQuestionPool.unshift(currentQuestionData); 
+        }
+
+        setTimeout(() => {
+            feedbackOverlay.style.display = 'none';
+            checkProgress();
+        }, 1250);
+    }
+
+    function handleTimeOut() {
+        if (isProcessing) return;
+        isProcessing = true;
+        
+        if (isReviveMode) {
+            setAvatar('wrong');
+            try { playWrongSound(); } catch(e){}
+            showFeedback("Time's Up! ⏰", "Too slow on the revive!", "var(--danger)");
+            setTimeout(() => {
+                feedbackOverlay.style.display = 'none';
+                restoreNormalGameUI();
+                isReviveMode = false;
+                checkProgress();
+            }, 1200);
+            return;
+        }
+
+        currentStreak = 0;
+        updateStreakHUD();
+        lives--;
+        updateLivesHUD();
+        triggerScreenShake();
+        
+        setAvatar('wrong');
+        try { playWrongSound(); } catch(e){}
+        showFeedback("Time's Up! ⏰", `Correct answer was: ${currentQuestionData.o[currentQuestionData.a]}`, "var(--danger)");
+        currentQuestionPool.unshift(currentQuestionData);
+        
+        setTimeout(() => {
+            feedbackOverlay.style.display = 'none';
+            checkProgress();
+        }, 1200);
+    }
+
+    function triggerScreenShake() {
+        const container = document.getElementById('app-container');
+        container.classList.remove('shake-animation'); 
+        void container.offsetWidth; 
+        container.classList.add('shake-animation');
+        setTimeout(() => container.classList.remove('shake-animation'), 400);
+    }
+
+    function showFeedback(text, subText, color) {
+        feedbackMsg.innerText = text;
+        feedbackMsg.style.color = color;
+        if (feedbackSub) feedbackSub.innerText = subText || "";
+        feedbackOverlay.style.display = 'flex';
+    }
+
+    function updateLevelMap() {
+        const mapContainer = document.getElementById('level-map');
+        if (!mapContainer) return;
+        const nodes = mapContainer.querySelectorAll('.map-node');
+        nodes.forEach(n => n.remove());
+
+        for (let i = 1; i <= 4; i++) {
+            const node = document.createElement('div');
+            node.className = 'map-node';
+            node.style = `width: 54px; height: 54px; border-radius: 50%; background: ${i <= currentPhase ? 'var(--success)' : 'white'}; border: 4px solid ${i <= currentPhase ? 'var(--success)' : '#cbd5e1'}; z-index: 2; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 1.2rem; color: ${i <= currentPhase ? 'white' : '#cbd5e1'}; transition: all 0.5s ease; box-shadow: 0 4px 10px rgba(0,0,0,0.12);`;
+            
+            if (i === currentPhase + 1) {
+                node.style.border = '4px solid var(--accent1)';
+                node.style.boxShadow = '0 0 15px var(--accent1)';
+                node.style.color = 'var(--text-dark)';
+                node.innerText = '🔒';
+            } else if (i === currentPhase) {
+                node.innerHTML = currentPlayerAvatar;
+                node.style.fontSize = '2rem';
+                node.style.animation = 'pulse 1s infinite alternate';
+                node.style.background = '#e6ffed';
+            } else if (i < currentPhase) {
+                node.innerText = '⭐';
+            } else {
+                node.innerText = i;
+            }
+            mapContainer.appendChild(node);
+        }
+        
+        setTimeout(() => {
+            const mapLine = document.getElementById('map-line');
+            if (mapLine) mapLine.style.width = ((currentPhase - 1) / 3) * 100 + '%';
+        }, 100);
+    }
+
+    function checkProgress() {
+        if (lives <= 0 && selectedGameMode !== 'zen') {
+            document.getElementById('game-over-msg').innerHTML = `You ran out of lives!<br>Final Score: <span style="color: var(--primary); font-size: 2.2rem;">${totalScore}</span> 🌟<br>Don't give up, try again!`;
+            document.getElementById('revive-btn').style.display = (!hasUsedRevive) ? 'inline-block' : 'none';
+            showScreen(gameOverScreen);
+            return;
+        }
+        if (phaseScore >= POINTS_TO_ADVANCE) {
+            fireConfetti();
+            unlockBadge('tier_conqueror');
+            if (currentPhase >= 4) {
+                unlockBadge('olympiad_champ');
+                addCoins(50);
+                const acc = questionsAnsweredThisGame > 0 ? Math.round((questionsCorrectThisGame / questionsAnsweredThisGame) * 100) : 100;
+                document.getElementById('cert-player-name').innerText = `${currentPlayerAvatar} ${currentPlayerName || 'Math Champion'}`;
+                document.getElementById('victory-accuracy').innerText = `${acc}%`;
+                document.getElementById('victory-streak').innerText = `${bestStreakThisGame} 🔥`;
+                document.getElementById('victory-coins').innerText = `+50 🪙`;
+                document.getElementById('victory-msg').innerHTML = `You completed all 4 Tiers of <strong>${selectedClass}</strong>!<br>Final Score: <span style="color: var(--primary); font-size: 2rem;">${totalScore}</span> 🌟<br>You are a certified Math Genius! 🧠⚡`;
+                showScreen(victoryScreen);
+                try { playLevelUpSound(); } catch(e){}
+            } else {
+                document.getElementById('phase-msg').innerHTML = `You beat Tier ${currentPhase}!<br>Total Score so far: <span style="color: var(--success-dark); font-size: 2rem;">${totalScore}</span> 🌟<br>Get ready for Tier ${currentPhase + 1}!`;
+                updateLevelMap();
+                showScreen(phaseScreen);
+                try { playLevelUpSound(); } catch(e){}
+            }
+        } else {
+            loadNextQuestion();
+        }
+    }
+
+    // --- Keyboard Shortcuts for Quiz Page ---
+    window.addEventListener('keydown', (e) => {
+        if (!gameScreen.classList.contains('active') || isProcessing || isPaused) return;
+        if (e.target.tagName === 'INPUT') return;
+
+        const key = e.key.toUpperCase();
+        const optionBtns = optionsContainer.querySelectorAll('.option-btn');
+        if ((key === '1' || key === 'A') && optionBtns[0] && optionBtns[0].style.visibility !== 'hidden') optionBtns[0].click();
+        else if ((key === '2' || key === 'B') && optionBtns[1] && optionBtns[1].style.visibility !== 'hidden') optionBtns[1].click();
+        else if ((key === '3' || key === 'C') && optionBtns[2] && optionBtns[2].style.visibility !== 'hidden') optionBtns[2].click();
+        else if ((key === '4' || key === 'D') && optionBtns[3] && optionBtns[3].style.visibility !== 'hidden') optionBtns[3].click();
+        else if (key === 'F') useFiftyFifty();
+        else if (key === 'H') useSmartHint();
+        else if (key === 'S') toggleScratchpad();
+    });
+
+    // --- Interactive Rough Work Scratchpad Logic ---
+    const scratchModal = document.getElementById('scratchpad-modal');
+    const scratchCanvas = document.getElementById('scratch-canvas');
+    const scratchCtx = scratchCanvas ? scratchCanvas.getContext('2d') : null;
+    let isDrawingScratch = false;
+    let scratchColor = '#1E293B';
+
+    function toggleScratchpad() {
+        try { playPopSound(); } catch(e){}
+        const isVisible = scratchModal.style.display === 'flex';
+        scratchModal.style.display = isVisible ? 'none' : 'flex';
+        const btn = document.getElementById('scratchpad-toggle-btn');
+        if (btn) btn.classList.toggle('active', !isVisible);
+    }
+
+    function setScratchColor(color, dotEl) {
+        scratchColor = color;
+        document.querySelectorAll('.pen-color-dot').forEach(d => d.classList.remove('active'));
+        if (dotEl && dotEl.classList.contains('pen-color-dot')) dotEl.classList.add('active');
+    }
+
+    function clearScratchpad() {
+        if (!scratchCtx || !scratchCanvas) return;
+        scratchCtx.clearRect(0, 0, scratchCanvas.width, scratchCanvas.height);
+    }
+
+    if (scratchCanvas && scratchCtx) {
+        scratchCtx.lineCap = 'round';
+        scratchCtx.lineJoin = 'round';
+
+        const getPos = (e) => {
+            const rect = scratchCanvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: clientX - rect.left, y: clientY - rect.top };
+        };
+
+        const startDraw = (e) => {
+            isDrawingScratch = true;
+            const pos = getPos(e);
+            scratchCtx.beginPath();
+            scratchCtx.moveTo(pos.x, pos.y);
+        };
+
+        const moveDraw = (e) => {
+            if (!isDrawingScratch) return;
+            e.preventDefault();
+            const pos = getPos(e);
+            scratchCtx.strokeStyle = scratchColor;
+            scratchCtx.lineWidth = scratchColor === '#FFFFFF' ? 18 : 3.5;
+            scratchCtx.lineTo(pos.x, pos.y);
+            scratchCtx.stroke();
+        };
+
+        const endDraw = () => { isDrawingScratch = false; };
+
+        scratchCanvas.addEventListener('mousedown', startDraw);
+        scratchCanvas.addEventListener('mousemove', moveDraw);
+        window.addEventListener('mouseup', endDraw);
+        scratchCanvas.addEventListener('touchstart', startDraw, { passive: false });
+        scratchCanvas.addEventListener('touchmove', moveDraw, { passive: false });
+        window.addEventListener('touchend', endDraw);
+    }
+
+    // --- Particle & Confetti Effects ---
+    function fireConfetti() {
+        const colors = ['#FF5E7E', '#00C9A7', '#FFD166', '#4361EE', '#845EC2', '#FFA62B'];
+        for (let i = 0; i < 80; i++) {
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti-piece';
+            confetti.style.left = Math.random() * 100 + 'vw';
+            confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            
+            if (Math.random() > 0.5) {
+                confetti.style.borderRadius = '50%';
+                confetti.style.width = '15px';
+                confetti.style.height = '15px';
+            }
+
+            const duration = Math.random() * 2 + 2; 
+            const delay = Math.random() * 0.5;      
+            confetti.style.animationDuration = duration + 's';
+            confetti.style.animationDelay = delay + 's';
+
+            document.body.appendChild(confetti);
+            setTimeout(() => confetti.remove(), (duration + delay) * 1000);
+        }
+    }
+
+    function createSparkles(element) {
+        const rect = element.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        createSparklesAtXY(centerX, centerY);
+    }
+
+    function createSparklesAtXY(centerX, centerY) {
+        const colors = ['#FFD700', '#FF5E7E', '#00C9A7', '#FFFFFF', '#4361EE', '#A855F7'];
+        for (let i = 0; i < 18; i++) {
+            const sparkle = document.createElement('div');
+            sparkle.className = 'sparkle';
+            sparkle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            
+            const size = Math.random() * 8 + 5;
+            sparkle.style.width = size + 'px';
+            sparkle.style.height = size + 'px';
+            sparkle.style.left = (centerX - size/2) + 'px';
+            sparkle.style.top = (centerY - size/2) + 'px';
+
+            const angle = Math.random() * Math.PI * 2;
+            const distance = Math.random() * 85 + 35;
+            
+            sparkle.style.setProperty('--tx', (Math.cos(angle) * distance) + 'px');
+            sparkle.style.setProperty('--ty', (Math.sin(angle) * distance) + 'px');
+
+            document.body.appendChild(sparkle);
+            setTimeout(() => sparkle.remove(), 800);
+        }
+    }
+
+    function createBrokenHearts(element) {
+        const rect = element.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+
+        for (let i = 0; i < 8; i++) {
+            const heart = document.createElement('div');
+            heart.className = 'broken-heart';
+            heart.innerText = '💔';
+            heart.style.left = (centerX - 12) + 'px'; 
+            heart.style.top = (centerY - 12) + 'px';
+
+            const tx = (Math.random() - 0.5) * 120;
+            const ty = Math.random() * 100 + 80;
+            const rot = (Math.random() - 0.5) * 180;
+            
+            heart.style.setProperty('--tx', tx + 'px');
+            heart.style.setProperty('--ty', ty + 'px');
+            heart.style.setProperty('--rot', rot + 'deg');
+
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 1000); 
+        }
+    }
+
+    function showFloatingPoints(element, points) {
+        const rect = element.getBoundingClientRect();
+        const pt = document.createElement('div');
+        pt.className = 'floating-points';
+        pt.innerText = `+${points}`;
+        pt.style.color = points > 2 ? '#FFD700' : '#22C55E';
+        pt.style.textShadow = '2px 2px 0px rgba(0,0,0,0.3)';
+        pt.style.left = (rect.left + rect.width / 2) + 'px';
+        pt.style.top = rect.top + 'px';
+        document.body.appendChild(pt);
+        setTimeout(() => pt.remove(), 1000); 
+    }
+
+    // =========================================================================
+    // 8–12 AGE GROUP: MAGNETIC POWER ORBS & INTERACTIVE ARENA CANVAS
+    // =========================================================================
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas ? canvas.getContext('2d') : null;
+    let symbols = [];
+    let trailParticles = [];
+    let burstRipples = [];
+    let canvasFloatingTexts = [];
+    const mathSymbols = ['2³', '√64', 'π', '×2', '+10', '∑', '∞', '90°', '÷', '7×8', '⚡', '💎', '🎯', '★', '▲', '100%'];
+    let mouse = { x: null, y: null, lockRadius: 120 };
+
+    const WORLD_THEMES = {
+        candy: {
+            bgStops: ['#1E1B4B', '#311042', '#4361EE', '#7209B7'],
+            palette: ['#00F5D4', '#FFD166', '#FF5E7E', '#4CC9F0', '#A855F7', '#38BDF8']
+        },
+        space: {
+            bgStops: ['#090A0F', '#1B2735', '#302B63', '#24243E'],
+            palette: ['#FFD166', '#4CC9F0', '#F72585', '#72EFDD', '#A855F7', '#FFFFFF']
+        },
+        ocean: {
+            bgStops: ['#03045E', '#023E8A', '#0077B6', '#00B4D8'],
+            palette: ['#90E0EF', '#FFD166', '#FF6B6B', '#06D6A0', '#48CAE4', '#CAF0F8']
+        },
+        jungle: {
+            bgStops: ['#081C15', '#1B4332', '#2D6A4F', '#40916C'],
+            palette: ['#FFD166', '#FF9F1C', '#52B788', '#74C69D', '#FF5E7E', '#D8F3DC']
+        }
+    };
+    let activeWorldTheme = 'candy';
+    let gradTick = 0;
+
+    function setWorldTheme(themeKey, btnEl) {
+        if (!WORLD_THEMES[themeKey]) return;
+        try { playPopSound(); } catch(e){}
+        activeWorldTheme = themeKey;
+        document.querySelectorAll('.theme-pill').forEach(b => b.classList.remove('active'));
+        if (btnEl) btnEl.classList.add('active');
+        symbols.forEach(s => s.pickThemeColor());
+    }
+
+    function resizeCanvas() {
+        if (!canvas) return;
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('mousemove', (e) => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+        if (Math.random() < 0.5) {
+            const pal = WORLD_THEMES[activeWorldTheme].palette;
+            trailParticles.push({
+                x: e.clientX + (Math.random() - 0.5) * 8,
+                y: e.clientY + (Math.random() - 0.5) * 8,
+                vx: (Math.random() - 0.5) * 1.4,
+                vy: (Math.random() - 0.5) * 1.4,
+                size: Math.random() * 4 + 2.5,
+                alpha: 0.85,
+                color: pal[Math.floor(Math.random() * pal.length)]
+            });
+        }
+    });
+
+    window.addEventListener('mouseout', () => {
+        mouse.x = undefined;
+        mouse.y = undefined;
+    });
+
+    // Helper to pick an X coordinate predominantly in the visible left/right side lanes
+    // so orbs on the start page are never hidden behind the central card!
+    function pickVisibleLaneX() {
+        const w = canvas ? canvas.width : 1200;
+        if (w < 700) return Math.random() * w;
+        const lane = Math.random();
+        if (lane < 0.44) {
+            // Left outer lane (3% to 23% of screen width)
+            return w * (0.03 + Math.random() * 0.20);
+        } else if (lane < 0.88) {
+            // Right outer lane (77% to 97% of screen width)
+            return w * (0.77 + Math.random() * 0.20);
+        } else {
+            // Occasional full-width orb
+            return Math.random() * w;
+        }
+    }
+
+    // Effortless Click-to-Blast with a generous 125px shockwave radius + multi-orb combo!
+    function triggerOrbBlastAt(clickX, clickY) {
+        let poppedNow = 0;
+
+        for (let i = 0; i < symbols.length; i++) {
+            const s = symbols[i];
+            const dist = Math.hypot(clickX - s.x, clickY - s.y);
+            // Generous 125px blast radius so kids never miss an orb!
+            if (dist <= s.size + 85) {
+                poppedNow++;
+                bubblesPoppedCount++;
+                createSparklesAtXY(s.x, s.y);
+                burstRipples.push({ x: s.x, y: s.y, r: 10, maxR: 90, alpha: 1, color: s.color });
+                canvasFloatingTexts.push({
+                    x: s.x,
+                    y: s.y - 10,
+                    text: poppedNow > 1 ? `🔥 COMBO +${poppedNow * 2} 🪙` : `+2 🪙 ⚡`,
+                    color: '#FFD166',
+                    alpha: 1,
+                    vy: -2.2
+                });
+
+                // Respawn from bottom in a visible lane
+                s.baseY = (canvas ? canvas.height : 900) + 45 + Math.random() * 60;
+                s.y = s.baseY;
+                s.x = pickVisibleLaneX();
+                s.baseX = s.x;
+                s.pickThemeColor();
+            }
+        }
+
+        if (poppedNow > 0) {
+            const orbCounter = document.getElementById('orb-pop-counter');
+            if (orbCounter) orbCounter.innerText = bubblesPoppedCount;
+            if (bubblesPoppedCount >= 5) unlockBadge('bubble_popper');
+            addCoins(poppedNow * 2);
+            try { playPopSound(); } catch(e){}
+        } else {
+            burstRipples.push({ x: clickX, y: clickY, r: 6, maxR: 55, alpha: 0.65, color: '#38BDF8' });
+        }
+    }
+
+    window.addEventListener('mousedown', (e) => {
+        if (e.target.closest('button, input, label, .mode-card, .avatar-option, #scratchpad-modal, .trophy-card, .floating-bg span')) return;
+        triggerOrbBlastAt(e.clientX, e.clientY);
+    });
+
+    window.addEventListener('touchstart', (e) => {
+        if (e.target.closest('button, input, label, .mode-card, .avatar-option, #scratchpad-modal, .trophy-card, .floating-bg span')) return;
+        if (e.touches && e.touches[0]) {
+            triggerOrbBlastAt(e.touches[0].clientX, e.touches[0].clientY);
+        }
+    }, { passive: true });
+
+    function spawnBubbleBurst() {
+        try { playPopSound(); } catch(e){}
+        if (!canvas) return;
+        for (let i = 0; i < 10; i++) {
+            const b = new MathSymbol(true);
+            b.x = pickVisibleLaneX();
+            b.baseX = b.x;
+            b.y = canvas.height - Math.random() * 180;
+            b.baseY = b.y;
+            symbols.push(b);
+        }
+        if (symbols.length > 75) symbols.splice(0, 10);
+    }
+
+    class MathSymbol {
+        constructor(forceBubble = false) {
+            this.x = pickVisibleLaneX();
+            this.y = Math.random() * (canvas ? canvas.height : 900);
+            // Larger, kid-friendly target size (28px to 44px radius)
+            this.size = Math.random() * 16 + 28;
+            this.symbol = mathSymbols[Math.floor(Math.random() * mathSymbols.length)];
+            this.isBubble = forceBubble || Math.random() < 0.78;
+            this.baseX = this.x;
+            this.baseY = this.y;
+            this.angle = 0;
+            this.spinSpeed = (Math.random() - 0.5) * 0.008;
+            // Gentle, steady upward speed so orbs are easy to track and click
+            this.floatSpeed = Math.random() * 0.55 + 0.3;
+            this.wobbleOffset = Math.random() * 100;
+            this.hoverScale = 1;
+            this.isLockedOn = false;
+            this.pickThemeColor();
+        }
+        pickThemeColor() {
+            const pal = WORLD_THEMES[activeWorldTheme].palette;
+            this.color = pal[Math.floor(Math.random() * pal.length)];
+        }
+        draw() {
+            if (!ctx) return;
+            ctx.save();
+            ctx.translate(this.x, this.y);
+            ctx.scale(this.hoverScale, this.hoverScale);
+
+            if (this.isBubble) {
+                // Outer glowing Power Orb sphere
+                ctx.beginPath();
+                ctx.arc(0, 0, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.isLockedOn ? (this.color + '88') : (this.color + '40');
+                ctx.fill();
+                ctx.lineWidth = this.isLockedOn ? 3.5 : 2.5;
+                ctx.strokeStyle = this.isLockedOn ? '#FFFFFF' : this.color;
+                ctx.stroke();
+
+                // If cursor is nearby, draw a cool 8-12 Gamer Target Reticle Ring!
+                if (this.isLockedOn) {
+                    ctx.beginPath();
+                    ctx.setLineDash([6, 5]);
+                    ctx.arc(0, 0, this.size + 8, 0, Math.PI * 2);
+                    ctx.strokeStyle = '#FFD166';
+                    ctx.lineWidth = 2.5;
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+
+                // Glossy top-left highlight
+                ctx.beginPath();
+                ctx.arc(-this.size * 0.32, -this.size * 0.32, this.size * 0.22, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+                ctx.fill();
+            }
+
+            ctx.rotate(this.angle);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+            ctx.shadowBlur = 6;
+            ctx.font = `700 ${Math.round(this.size * 0.62)}px 'Fredoka', sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(this.symbol, 0, 0);
+            ctx.restore();
+        }
+        update() {
+            this.angle += this.spinSpeed;
+            this.wobbleOffset += 0.02;
+
+            // MAGNETIC LOCK-ON: When the kid moves their mouse near an orb,
+            // it slows down, gently pulls TOWARD the cursor, and scales up so it's super easy to click!
+            if (mouse.x != null && mouse.y != null) {
+                const dx = mouse.x - this.x;
+                const dy = mouse.y - this.y;
+                const distance = Math.hypot(dx, dy);
+
+                if (distance < mouse.lockRadius) {
+                    this.isLockedOn = true;
+                    this.hoverScale += (1.28 - this.hoverScale) * 0.18;
+                    // Gently pull orb toward the cursor & freeze upward drift while aiming!
+                    this.x += dx * 0.08;
+                    this.y += dy * 0.08;
+                    this.baseX = this.x;
+                    this.baseY = this.y;
+                    this.draw();
+                    return;
+                }
+            }
+
+            this.isLockedOn = false;
+            this.hoverScale += (1.0 - this.hoverScale) * 0.12;
+            this.x += (this.baseX + Math.sin(this.wobbleOffset) * 10 - this.x) * 0.06;
+            this.baseY -= this.floatSpeed;
+            this.y += (this.baseY - this.y) * 0.1;
+
+            if (canvas && this.baseY < -60) {
+                this.baseY = canvas.height + 50;
+                this.y = this.baseY;
+                this.x = pickVisibleLaneX();
+                this.baseX = this.x;
+                this.pickThemeColor();
+            }
+            this.draw();
+        }
+    }
+
+    function initCanvas() {
+        if (!canvas) return;
+        symbols = [];
+        for (let i = 0; i < 36; i++) {
+            symbols.push(new MathSymbol());
+        }
+    }
+    
+    function animateCanvas() {
+        if (!canvas || !ctx) return;
+        gradTick += 0.004;
+
+        // Draw dynamic colorful world gradient
+        const theme = WORLD_THEMES[activeWorldTheme];
+        const grad = ctx.createLinearGradient(
+            0, 0,
+            canvas.width * (0.6 + Math.sin(gradTick) * 0.3),
+            canvas.height
+        );
+        grad.addColorStop(0, theme.bgStops[0]);
+        grad.addColorStop(0.45, theme.bgStops[1]);
+        grad.addColorStop(0.8, theme.bgStops[2]);
+        grad.addColorStop(1, theme.bgStops[3]);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Subtle cyber grid lines for 8-12 gaming arena vibe
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+        ctx.lineWidth = 1;
+        const gridSize = 64;
+        for (let x = 0; x < canvas.width; x += gridSize) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, canvas.height);
+            ctx.stroke();
+        }
+        for (let y = 0; y < canvas.height; y += gridSize) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(canvas.width, y);
+            ctx.stroke();
+        }
+        ctx.restore();
+
+        // Update floating math symbols & magnetic power orbs
+        for (let i = 0; i < symbols.length; i++) {
+            symbols[i].update();
+        }
+
+        // Update click shockwave ripples
+        for (let i = burstRipples.length - 1; i >= 0; i--) {
+            const rp = burstRipples[i];
+            rp.r += 4.2;
+            rp.alpha -= 0.04;
+            if (rp.alpha <= 0) {
+                burstRipples.splice(i, 1);
+                continue;
+            }
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+            ctx.strokeStyle = rp.color;
+            ctx.globalAlpha = Math.max(0, rp.alpha);
+            ctx.lineWidth = 3.5;
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // Update floating XP/Coin text on canvas
+        for (let i = canvasFloatingTexts.length - 1; i >= 0; i--) {
+            const ft = canvasFloatingTexts[i];
+            ft.y += ft.vy;
+            ft.alpha -= 0.025;
+            if (ft.alpha <= 0) {
+                canvasFloatingTexts.splice(i, 1);
+                continue;
+            }
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, ft.alpha);
+            ctx.font = "900 20px 'Fredoka One', cursive";
+            ctx.fillStyle = ft.color;
+            ctx.shadowColor = 'rgba(0,0,0,0.5)';
+            ctx.shadowBlur = 6;
+            ctx.textAlign = 'center';
+            ctx.fillText(ft.text, ft.x, ft.y);
+            ctx.restore();
+        }
+
+        // Update cursor trail particles
+        for (let i = trailParticles.length - 1; i >= 0; i--) {
+            const p = trailParticles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.alpha -= 0.04;
+            if (p.alpha <= 0) {
+                trailParticles.splice(i, 1);
+                continue;
+            }
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.alpha);
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        requestAnimationFrame(animateCanvas);
+    }
+
+    if (canvas) {
+        resizeCanvas();
+        initCanvas();
+        animateCanvas();
+    }
+</script>
+</body>
+</html>
